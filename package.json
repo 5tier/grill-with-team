@@ -1,0 +1,18 @@
+{
+  "name": "grill-with-team",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Grill a ticket as a team: PM, QA and Dev, in the room or not. Builds on Matt Pocock's /grill-with-docs.",
+  "keywords": [
+    "pi-package"
+  ],
+  "pi": {
+    "skills": [
+      "./plugins/grill-with-team/skills"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/5tier/grill-with-team.git"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "grill-with-team",
+  "plugins": [
+    {
+      "name": "grill-with-team",
+      "source": { "source": "local", "path": "./plugins/grill-with-team" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

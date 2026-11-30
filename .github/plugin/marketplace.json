@@ -1,0 +1,14 @@
+{
+  "name": "grill-with-team",
+  "owner": {
+    "name": "5tier"
+  },
+  "plugins": [
+    {
+      "name": "grill-with-team",
+      "source": "./plugins/grill-with-team",
+      "description": "Grill a ticket as a team: PM, QA and Dev, in the room or not.",
+      "version": "0.1.0"
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+---
+name: setup-grill-with-team
+description: Set up /grill-with-team in the current repository. Writes docs/agents/grill-sessions.md, adds a Grill sessions section to docs/agents/issue-tracker.md, and adds one pointer line to the repo's agent instructions file (AGENTS.md, CLAUDE.md or .github/copilot-instructions.md). Use once per repository, after installing the grill-with-team skills, or when the user wants to change the tracker, labels or where decisions are recorded.
+---
+
+# Set up grill-with-team
+
+Set up the repository so `/grill-with-team` can run. Run once per repository.
+Safe to run again: update what exists, never add a second copy.
+
+## Rules
+
+- Show every file change as a diff and **wait for approval** before writing.
+- Never create labels, comments or anything else in the tracker without approval.
+- Never guess the tracker, its tool, or the mention syntax. Ask, or check by reading.
+- If something can't be checked, write it down as "not verified" and tell the user.
+
+## Step 1: Check what's there
+
+Check and report to the user:
+
+1. Is `/grill-with-docs` available (Matt Pocock's skills)? If not, tell the user to install
+   them first (`npx skills add mattpocock/skills`) and stop.
+2. Does `docs/agents/issue-tracker.md` exist? If not, tell the user to run
+   `/setup-matt-pocock-skills` first and stop.
+3. Does `GLOSSARY.md` exist? If not, offer to create it with a one-line heading.
+4. Does `docs/agents/grill-sessions.md` exist? If yes, this is an update: read it and
+   keep the user's earlier choices as defaults.
+5. Which agent instructions files does the repo have? The team may use different agents,
+   and each reads its own file:
+
+   | Agent | Reads |
+   |---|---|
+   | Codex | `AGENTS.md` |
+   | GitHub Copilot | `AGENTS.md` and `.github/copilot-instructions.md` |
+   | OpenCode | `AGENTS.md` |
+   | Pi | `AGENTS.md` |
+   | Claude Code | `CLAUDE.md` |
+
+   Ask the user which agents the team uses. The pointer line must reach every one of them:
+   - If `CLAUDE.md` already imports `AGENTS.md` (a line `@AGENTS.md`), `AGENTS.md` alone is enough.
+   - Otherwise add the pointer line to each file the team's agents read.
+   - If a needed file doesn't exist, offer to create it. For Claude Code, recommend a
+     `CLAUDE.md` that contains only `@AGENTS.md`, so all agents share one file.
+
+## Step 2: Ask the user
+
+Ask one question at a time, each with a recommended answer. Read
+`docs/agents/issue-tracker.md` first and suggest answers from it.
+
+1. **Tracker:** which one (YouTrack, Jira, GitHub Issues, GitLab, Azure DevOps, other)?
+2. **Tool:** how the agent reaches it (an MCP server or a CLI). Check that the tool is
+   available in this session. If it isn't, say so and continue; the user can add it later.
+3. **Ticket ID format:** for example `PROJ-123` or `#123`.
+4. **Mention syntax:** how to notify a person in a comment, for example `@username`.
+5. **Finding a person:** how to look up a username from a name.
+6. **Comment format:** Markdown, or something else.
+7. **Labels:** names for "waiting" and "done". Recommended: `grill-waiting` and `grill-done`.
+8. **Decision records:** tickets in the tracker, or ADR files in `docs/adr/`?
+   Recommended: whatever the repo already uses. Check for a `docs/adr/` folder.
+
+## Step 3: Write the files
+
+Write each file after the user approves its diff.
+
+### 3a. `docs/agents/grill-sessions.md`
+
+Write this template. Replace `<DECISION RECORDS>` with the user's choice:
+"decision tickets in the tracker, linked from the ticket" or "ADR files in `docs/adr/`".
+
+~~~markdown
+# Grill sessions
+
+Use `/grill-with-team` to grill a ticket as a team: PM, QA and Dev, whether everyone
+is present or not. Questions can be left to anyone, in or outside the room.
+Also use it to check answers: "check answers for <TICKET-ID>".
+Use `/grill-with-docs` for a quick grill on your own, with no questions for anyone else.
+
+- Tickets: see `docs/agents/issue-tracker.md` for which tracker this repo uses and how to reach it.
+- Glossary: `GLOSSARY.md`. Updated during the session, after approval.
+- Decision records: <DECISION RECORDS>.
+
+## Roles
+
+| Role | Owns |
+|------|------|
+| PM   | Behavior, scope, trade-offs, acceptance |
+| QA   | Test scenarios, test data, edge cases, regressions |
+| Dev  | Technical decisions, design within the repo rules |
+
+People are not fixed here. In a grill session:
+
+- Mark every question with a suggested role. The user decides who answers.
+- For each question the user can answer it, say "leave to <person>", or say "park it".
+- "Leave to <person>": look up the person's username in the tracker, confirm it with the user,
+  and keep the question for a ticket comment to that person. Then go on.
+- "Park it": ask who should answer at the end of the session.
+- Never guess a username. Never answer for another person.
+
+## Tracker rules
+
+- Use the tool named in `docs/agents/issue-tracker.md` for all ticket reads and writes.
+- Show every comment, label or field change to the user and wait for approval before writing.
+- Labels: the "waiting" label when questions are posted, the "done" label when no blocking
+  question is left. The label names are in `docs/agents/issue-tracker.md`.
+- The ticket is the source of truth. Decisions go on the ticket or in `GLOSSARY.md`, never only in chat.
+- After every grill session, live or async, post a "Grill summary" comment on the ticket
+  in the format from `/grill-with-team`. Show it to the user and wait for approval first.
+~~~
+
+If the user asked for other roles (for example UX or a DBA), add them to the table.
+
+### 3b. Grill sessions section in `docs/agents/issue-tracker.md`
+
+Add this section at the end, filled in with the answers from step 2.
+If a "Grill sessions" section already exists, replace it.
+
+~~~markdown
+## Grill sessions
+
+Used by `/grill-with-team`.
+
+| Setting | Value |
+|---|---|
+| Tool | <tool> |
+| Ticket ID format | <format> |
+| Mention syntax | <syntax> |
+| Find a person | <how> |
+| Comment format | <format> |
+| Waiting label | `<waiting label>` |
+| Done label | `<done label>` |
+
+Not verified: <list anything the user couldn't confirm, or "nothing">.
+~~~
+
+### 3c. Pointer line in the agent instructions files
+
+Add this line to each file chosen in step 1, if it isn't there already:
+
+~~~markdown
+- Before running `/grill-with-docs` or `/grill-with-team`, read `docs/agents/grill-sessions.md`.
+~~~
+
+Add nothing else. The grill rules stay in `docs/agents/grill-sessions.md`, so they are
+only loaded when someone grills.
+
+## Step 4: Labels in the tracker
+
+Ask whether the two labels exist. If not, offer to create them with the tracker tool.
+Create them only after approval. If the tool can't create labels, tell the user to
+create them by hand.
+
+## Step 5: Finish
+
+Tell the user:
+
+- which files were created or changed
+- what is "not verified"
+- how to test before the first real session: post a test comment with a mention on a
+  test ticket, check that the person is notified, then add and remove a label
+- how to start, for the agents the team uses:
+  - GitHub Copilot: `/grill-with-team <TICKET-ID>`
+  - Claude Code: `/grill-with-team:grill-with-team <TICKET-ID>` when installed as a plugin,
+    or `/grill-with-team <TICKET-ID>` when installed as a plain skill
+  - Codex: `$grill-with-team <TICKET-ID>`
+  - OpenCode: `@grill-with-team <TICKET-ID>`
+  - Pi: `/skill:grill-with-team <TICKET-ID>`
+
+Suggest committing the changed files, so the whole team gets the same setup.
