@@ -134,6 +134,7 @@ check answers for PROJ-123
 ## Repository layout
 
 ```
+LICENSE                             MIT license
 package.json                        Pi package manifest
 .claude-plugin/marketplace.json     Claude Code marketplace
 .github/plugin/marketplace.json     GitHub Copilot CLI marketplace
@@ -149,3 +150,13 @@ plugins/grill-with-team/
 
 When you release a new version, update `version` in `package.json`, the three plugin
 manifests and the three marketplace files.
+
+## Credits
+
+This plugin builds on [Matt Pocock's skills](https://github.com/mattpocock/skills).
+The grilling approach, `/grill-with-docs`, the glossary and decision-record conventions
+and `/setup-matt-pocock-skills` all come from his work. Thanks, Matt.
+
+## License
+
+[MIT](LICENSE)

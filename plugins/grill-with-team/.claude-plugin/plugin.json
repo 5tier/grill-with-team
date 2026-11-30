@@ -1,5 +1,6 @@
 {
   "name": "grill-with-team",
   "description": "Grill a ticket as a team: PM, QA and Dev, in the room or not. Questions go to the right person as ticket comments. Builds on Matt Pocock's /grill-with-docs.",
-  "version": "0.1.0"
+  "version": "0.1.0",
+  "license": "MIT"
 }
