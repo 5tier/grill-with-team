@@ -1,6 +1,6 @@
 ---
 name: grill-with-team
-description: Run a /grill-with-docs session on a ticket where each question is marked with the role that should answer it. Questions nobody present can answer are posted as a ticket comment to a named person, in whatever issue tracker the repo uses. Also continues the grill when answers come back. Use when PM, QA and Dev grill a ticket together, when someone is missing, when a question should go to someone outside the room, or when the user says "check answers for" a ticket.
+description: Run a /grill-with-docs session on a ticket where each question is marked with the role that should answer it. Questions nobody present can answer are posted as a ticket comment to a named person, in whatever issue tracker the repo uses. Also continues the grill when answers come back. Use when BA, PO, Dev and QA grill a ticket together, when someone is missing, when a question should go to someone outside the room, or when the user says "check answers for" a ticket.
 ---
 
 # Grill with team
@@ -39,26 +39,26 @@ These words mean the same thing in every tracker:
 
 ## Every question has a suggested role
 
-Mark each question with the role that should answer it: **PM**, **QA** or **Dev**
+Mark each question with the role that should answer it: **BA**, **PO**, **Dev** or **QA**
 (see the role table in `docs/agents/grill-sessions.md`). If you're unsure, pick the best fit and say why.
 The role is only a suggestion. The user decides who answers.
 
 Ask in the session like this, and end with the options:
 
-> **Q3 [PM, blocking]** Should a failed save keep the entered values?
+> **Q3 [BA, blocking]** Should a failed save keep the entered values?
 > Recommended: yes, keep them. Why: the user shouldn't have to type them again.
 > Answer, "leave to <person>", or "park it".
 
 ## Use plain language
 
-Questions are read by PM and QA, often on the ticket, without the session around them.
+Questions are read by BA, PO and QA, often on the ticket, without the session around them.
 Write every question, recommendation and comment so they can answer without asking back.
 
 - Short sentences. One question per item. Ask about one thing at a time.
 - Everyday words. Describe what the user sees or does, not how the code works.
   Write "Should the form keep what the user typed after a failed save?",
   not "Should the form state persist on a 4xx from the save endpoint?"
-- No code names, class names, table names or file paths in PM and QA questions.
+- No code names, class names, table names or file paths in BA, PO and QA questions.
   Technical detail is fine in Dev questions.
 - Use the terms from `GLOSSARY.md`. If a term is new or unclear, explain it in a few words.
 - Make the recommendation a clear choice: "Yes, keep them." or "No, clear the form."
@@ -92,7 +92,7 @@ Use when the user runs `/grill-with-team <TICKET-ID>`.
 1. Read the ticket, `GLOSSARY.md` and the linked decision tickets.
    Check the code where a question can be answered from it.
 2. Ask who is present and in which role. Don't ask for anyone else yet.
-   The user can change this at any time, for example "Anna joins as QA" or "PM has left".
+   The user can change this at any time, for example "Anna joins as QA" or "PO has left".
    When someone joins, offer them the questions already left to them in this session.
 3. Grill one question at a time, following the `/grill-with-docs` rules:
    each question with a suggested role, a recommended answer, and **blocking** or **non-blocking**.

@@ -1,6 +1,6 @@
 # grill-with-team
 
-Grill a ticket as a team: PM, QA and Dev, whether everyone is in the room or not.
+Grill a ticket as a team: BA, PO, Dev and QA, whether everyone is in the room or not.
 
 Each question is marked with the role that should answer it. For every question you can
 answer it, say "leave to <person>", or say "park it". Questions that can't be answered
@@ -121,7 +121,7 @@ Commit the changed files so the whole team gets the same setup.
 | Pi | `/skill:grill-with-team PROJ-123` |
 
 ```text
-Here now: Sara (Dev) and Erik (QA). PM is not here.
+Here now: Sara (Dev) and Erik (QA). BA and PO are not here.
 ```
 
 For each question: answer it, say `leave to Anna`, or say `park it`.

@@ -71,7 +71,7 @@ Write this template. Replace `<DECISION RECORDS>` with the user's choice:
 ~~~markdown
 # Grill sessions
 
-Use `/grill-with-team` to grill a ticket as a team: PM, QA and Dev, whether everyone
+Use `/grill-with-team` to grill a ticket as a team: BA, PO, Dev and QA, whether everyone
 is present or not. Questions can be left to anyone, in or outside the room.
 Also use it to check answers: "check answers for <TICKET-ID>".
 Use `/grill-with-docs` for a quick grill on your own, with no questions for anyone else.
@@ -84,9 +84,10 @@ Use `/grill-with-docs` for a quick grill on your own, with no questions for anyo
 
 | Role | Owns |
 |------|------|
-| PM   | Behavior, scope, trade-offs, acceptance |
-| QA   | Test scenarios, test data, edge cases, regressions |
+| BA   | Business rules, requirements detail, expected behavior, domain terms |
+| PO   | Scope, priority, trade-offs, acceptance criteria |
 | Dev  | Technical decisions, design within the repo rules |
+| QA   | Test scenarios, test data, edge cases, regressions |
 
 People are not fixed here. In a grill session:
 
