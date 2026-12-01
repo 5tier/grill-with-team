@@ -160,6 +160,11 @@ Use when the user runs `/grill-with-team <TICKET-ID>`.
    - **"Leave to <person>"** (for example "leave to Anna" or "leave to anna.lind"):
      - If the user gave a name, not a username, look the person up in the tracker
        and confirm: "Anna Lind, username anna.lind?" Never guess a username.
+     - If the person has no account in the tracker, say so and ask the user whether to
+       leave the question to them anyway. If yes, name them in plain text in the
+       comment, and ask who will pass the question on and post their answer
+       (the relay). Mention the relay instead, for example "Anna Lind (no account,
+       via @ruwen)".
      - Add the question to that person's list, and go on with the next question.
      - Remember the person. If the user later says "leave to Anna" again, reuse the same username.
    - **"Park it"** without a person: add it to the unassigned list, and go on.
@@ -188,12 +193,25 @@ Use when the user says "check answers for <TICKET-ID>".
    doesn't count as the last grill comment here: replies come after questions comments.
    If the newest grill comment is a checkpoint, an earlier session didn't finish:
    continue as in Mode 1 step 1.
-2. For each posted question:
-   - "agree", "ok" or similar means the recommended answer is accepted.
-   - A correction becomes the decision.
-   - "Ask someone else" or "not me": ask the user "Leave it to whom?",
-     and add the question to that person's list for the next round.
-   - No reply means the question stays open. Never assume an answer.
+2. For each posted question, first check **who** replied: the author of the reply
+   comment, compared with the person the question was left to (its owner).
+   - **The owner replied:**
+     - "agree", "ok" or similar means the recommended answer is accepted.
+     - A correction becomes the decision.
+     - "Ask someone else" or "not me": ask the user "Leave it to whom?",
+       and add the question to that person's list for the next round.
+   - **Someone else replied, for themselves:** don't accept it. Ask the user:
+     "Q<n> was left to <owner>, but <author> answered: '<answer>'. Accept <author>'s
+     answer, or keep the question open for <owner>?" If the user accepts, the decision
+     names <author>, not the owner. If not, the question stays open, and the next
+     round shows <author>'s answer to the owner as input.
+   - **Someone replied on behalf of the owner** (for example "writing for Anna"):
+     ask the user once to confirm the relay. If confirmed, it is the owner's answer,
+     marked "relayed by <author>".
+   - **The owner and someone else disagree:** that is a conflict (see "Stop and
+     recommend a live meeting").
+   - **No reply from the owner** means the question stays open. Never assume an answer.
+   Every decision on the ticket names who actually answered.
 3. Summarise for the user what was decided, what is still open,
    and the held-back questions that can now be asked.
 4. Continue with Mode 1 from step 3 for the new and held-back questions.
@@ -291,6 +309,8 @@ When a trigger applies, don't start another round. Instead:
 ## Comment format: questions
 
 Replace `<mention>` with the tracker's mention syntax for the person.
+`<who answered>` is the person who answered, with "relayed by <mention>" or
+"in the room" where that applies.
 
 - `<N>` is the async round: the number of "Grill questions" comments already on the
   ticket, plus one. Rounds asked in the room don't count. Read the ticket to find it.
@@ -372,7 +392,7 @@ Leave out any section that would be empty.
 <one or two sentences: which trigger, and what exactly happened>
 
 **Decided**
-- Q<n>: <decision> (<mention>)
+- Q<n>: <decision> (<who answered>)
 
 **For the meeting** (<roles or mentions who should attend>)
 - Q<n>: <question>, with the answers given so far and who gave them
@@ -390,7 +410,7 @@ Leave out any section that would be empty.
 ```markdown
 ### Grill summary
 **Decided**
-- Q<n>: <decision> (<mention>)
+- Q<n>: <decision> (<who answered>)
 
 **Open (non-blocking)**
 - Q<n>: <question>, owner: <mention>
