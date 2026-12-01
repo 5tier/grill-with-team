@@ -52,7 +52,9 @@ These words mean the same thing in every tracker:
 
 The ticket has exactly one of the two labels, never both:
 
-- **"waiting":** at least one blocking question is posted on the ticket and not answered yet.
+- **"waiting":** at least one blocking question is posted on the ticket and not answered
+  yet, or the grill is stopped for a live meeting (see "Stop and recommend a live meeting").
+  A ticket waiting for a meeting is not ready for a spec.
 - **"done":** no blocking question is open, so the ticket is ready for a spec.
   It does **not** mean every question is answered: non-blocking questions can still be
   open. They are listed under "Open" in the grill summary, with an owner.
@@ -214,7 +216,16 @@ how the decisions were made.
 - two people give conflicting answers
 - an answer changes the scope of the ticket
 
-Say so to the user. Don't start another round.
+Don't start another round. Instead:
+
+1. Tell the user why, and who should be in the meeting.
+2. Draft a comment for the ticket (format "Comment format: live meeting needed"), so
+   anyone reading the ticket sees that the grill is paused, and why.
+   Show it to the user and wait for approval before posting.
+3. After posting, the ticket keeps or gets the "waiting" label (see "Labels").
+4. After the meeting, the user runs `/grill-with-team <TICKET-ID>` or
+   "check answers for <TICKET-ID>" with the meeting's decisions, and the grill goes on
+   from the open and held-back questions listed on the ticket.
 
 ## Rules
 
@@ -257,7 +268,8 @@ Why: <one line>
 Recommended: <answer>
 Why: <one line>
 
-Held back for the next round: <number> questions that depend on these answers.
+Held back for the next round:
+- <held-back question in a few words> (waits on Q<n>)
 
 **Decided so far**
 - Q<n>: <decision>
@@ -271,6 +283,30 @@ Held back for the next round: <number> questions that depend on these answers.
 **Pending docs changes** (waiting on answers)
 - <term or decision>, waiting for: <mention>
 ```
+
+List every held-back question by name, with the question it waits on. A later session
+only has the ticket, so a count alone loses them. Held-back questions get a Q-number
+when they are asked, not before.
+
+## Comment format: live meeting needed
+
+```markdown
+### Grill paused: live meeting needed
+<one or two sentences: which trigger, and what exactly happened>
+
+**Decided**
+- Q<n>: <decision> (<mention>)
+
+**For the meeting** (<roles or mentions who should attend>)
+- Q<n>: <question>, with the answers given so far and who gave them
+- <new point to decide, for example a scope change>
+
+**Open and held back** (asked after the meeting)
+- Q<n>: <question>, owner: <mention>
+- <held-back question in a few words> (waits on Q<n> or on the meeting)
+```
+
+Leave out any section that would be empty.
 
 ## Comment format: decision summary
 
