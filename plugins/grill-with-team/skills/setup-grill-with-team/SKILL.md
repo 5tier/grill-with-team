@@ -63,7 +63,9 @@ Ask one question at a time, each with a recommended answer. Read
 4. **Mention syntax:** how to notify a person in a comment, for example `@username`.
 5. **Finding a person:** how to look up a username from a name.
 6. **Comment format:** Markdown, or something else.
-7. **Labels:** names for "waiting" and "done". Recommended: `grill-waiting` and `grill-done`.
+7. **Labels:** names for "waiting", "meeting" and "done". Recommended: `grill-waiting`,
+   `grill-meeting` and `grill-done`. On an update, keep the existing names and only ask
+   for the ones that are missing.
 8. **Decision records:** tickets in the tracker, or ADR files in `docs/adr/`?
    Recommended: whatever the repo already uses. Check for a `docs/adr/` folder.
 
@@ -111,7 +113,8 @@ People are not fixed here. In a grill session:
 - Use the tool named in `docs/agents/issue-tracker.md` for all ticket reads and writes.
 - Show every comment, label or field change to the user and wait for approval before writing.
 - Labels: exactly one at a time. The "waiting" label while a blocking question is open;
-  the "done" label when none is. "Done" means ready for a spec, not that every question
+  the "meeting" label while the grill is paused for a live meeting; the "done" label
+  when neither applies. "Done" means ready for a spec, not that every question
   is answered: open non-blocking questions are listed in the grill summary.
   The label names are in `docs/agents/issue-tracker.md`.
 - Next step after a grill: `/to-spec`, run in the same session, or in a new session after
@@ -141,6 +144,7 @@ Used by `/grill-with-team`.
 | Find a person | <how> |
 | Comment format | <format> |
 | Waiting label | `<waiting label>` |
+| Meeting label | `<meeting label>` |
 | Done label | `<done label>` |
 
 Not verified: <list anything the user couldn't confirm, or "nothing">.
@@ -159,7 +163,7 @@ only loaded when someone grills.
 
 ## Step 4: Labels in the tracker
 
-Ask whether the two labels exist. If not, offer to create them with the tracker tool.
+Ask whether the three labels exist. If not, offer to create them with the tracker tool.
 Create them only after approval. If the tool can't create labels, tell the user to
 create them by hand.
 

@@ -46,15 +46,16 @@ These words mean the same thing in every tracker:
 - **Username:** the person's user name in the tracker, used to mention them.
 - **Mention:** notifying a person in a comment, using the tracker's syntax.
 - **Label:** a tag or label on the ticket. Names come from the tracker file:
-  the "waiting" label and the "done" label.
+  the "waiting" label, the "meeting" label and the "done" label.
 
 ## Labels
 
-The ticket has exactly one of the two labels, never both:
+The ticket has exactly one of the three labels at a time:
 
 - **"waiting":** at least one blocking question is posted on the ticket and not answered
-  yet, or the grill is stopped for a live meeting (see "Stop and recommend a live meeting").
-  A ticket waiting for a meeting is not ready for a spec.
+  yet. The people mentioned need to reply.
+- **"meeting":** the grill is paused for a live meeting (see "Stop and recommend a live
+  meeting"). Someone needs to book the meeting. Not ready for a spec.
 - **"done":** no blocking question is open, so the ticket is ready for a spec.
   It does **not** mean every question is answered: non-blocking questions can still be
   open. They are listed under "Open" in the grill summary, with an owner.
@@ -63,8 +64,10 @@ Open non-blocking questions stay on this ticket as comments. Don't create a new 
 for them. Only an answer that changes the scope can lead to a new ticket, and that is
 decided in a live meeting (see "Stop and recommend a live meeting").
 
-Set the labels after every post: add the one that applies and remove the other.
+Set the labels after every post: add the one that applies and remove the others.
 A round with only non-blocking questions on a "done" ticket keeps "done".
+If the tracker file names no "meeting" label (a repo set up before it existed), use
+"waiting" instead and tell the user to run `/setup-grill-with-team` again to add it.
 
 ## Question numbers
 
@@ -211,8 +214,9 @@ how the decisions were made.
 
 ## Stop and recommend a live meeting when
 
-- two async rounds (question comments on the ticket) have passed and blocking
-  questions are still open
+- two async rounds have passed and blocking questions are still open. Count only the
+  "Grill questions" comments posted after the last "Grill paused" comment, so a meeting
+  starts the count again. The round numbers in the headings keep counting up.
 - two people give conflicting answers
 - an answer changes the scope of the ticket
 
@@ -222,10 +226,12 @@ Don't start another round. Instead:
 2. Draft a comment for the ticket (format "Comment format: live meeting needed"), so
    anyone reading the ticket sees that the grill is paused, and why.
    Show it to the user and wait for approval before posting.
-3. After posting, the ticket keeps or gets the "waiting" label (see "Labels").
+3. After posting, set the "meeting" label (see "Labels").
 4. After the meeting, the user runs `/grill-with-team <TICKET-ID>` or
    "check answers for <TICKET-ID>" with the meeting's decisions, and the grill goes on
-   from the open and held-back questions listed on the ticket.
+   from the open and held-back questions listed on the ticket. Record the meeting's
+   decisions in the next comment, marked "(live meeting)". With that comment, the
+   ticket moves from "meeting" to "waiting" or "done".
 
 ## Rules
 
