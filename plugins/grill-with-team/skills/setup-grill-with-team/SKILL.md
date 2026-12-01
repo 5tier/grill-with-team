@@ -19,11 +19,19 @@ Safe to run again: update what exists, never add a second copy.
 
 Check and report to the user:
 
-1. Is `/grill-with-docs` available (Matt Pocock's skills)? If not, tell the user to install
-   them first (`npx skills add mattpocock/skills`) and stop.
+1. Are Matt Pocock's `grilling` and `domain-modeling` skills available? `/grill-with-team`
+   builds on these two. Check your skill list for them, with or without a plugin prefix
+   (for example `mattpocock-skills:grilling`). Don't look for `grill-with-docs`: it can only
+   be started by a user, so agents can't see it, even when it is installed.
+   If either is missing, tell the user to install Matt Pocock's skills first
+   (`npx skills add mattpocock/skills`) and stop.
 2. Does `docs/agents/issue-tracker.md` exist? If not, tell the user to run
    `/setup-matt-pocock-skills` first and stop.
-3. Does `GLOSSARY.md` exist? If not, offer to create it with a one-line heading.
+3. Where is the glossary? Matt Pocock's skills use `CONTEXT.md` at the repo root, or a
+   `CONTEXT-MAP.md` that points to one `CONTEXT.md` per context. Report which one exists.
+   If neither exists, that's fine: `domain-modeling` creates `CONTEXT.md` when the first
+   term is settled. If the repo has another glossary file (for example `GLOSSARY.md`),
+   tell the user and recommend moving its terms into `CONTEXT.md`, so there is one glossary.
 4. Does `docs/agents/grill-sessions.md` exist? If yes, this is an update: read it and
    keep the user's earlier choices as defaults.
 5. Which agent instructions files does the repo have? The team may use different agents,
@@ -55,9 +63,21 @@ Ask one question at a time, each with a recommended answer. Read
 4. **Mention syntax:** how to notify a person in a comment, for example `@username`.
 5. **Finding a person:** how to look up a username from a name.
 6. **Comment format:** Markdown, or something else.
-7. **Labels:** names for "waiting" and "done". Recommended: `grill-waiting` and `grill-done`.
+7. **Labels:** names for "waiting", "meeting" and "done". Recommended: `grill-waiting`,
+   `grill-meeting` and `grill-done`. On an update, keep the existing names and only ask
+   for the ones that are missing.
 8. **Decision records:** tickets in the tracker, or ADR files in `docs/adr/`?
    Recommended: whatever the repo already uses. Check for a `docs/adr/` folder.
+9. **Reply time:** how long people get to answer a round before it counts toward the
+   "two async rounds, then a live meeting" rule. Recommended: 2 working days.
+10. **Grill docs:** where the glossary and ADR changes from a grill are committed.
+    Ticket comments link to them, so they need to be pushed somewhere the team can see.
+    - **Branch per ticket** (recommended): `grill/<ticket-id>` with a pull request, so
+      the team reviews glossary and ADR changes. Works with protected branches.
+    - **Default branch:** commit and push straight to it. Needs push rights.
+    - **Current branch:** commit wherever the working copy is.
+    - **Don't commit:** the team handles git. Comments say "not committed yet".
+    Check whether the default branch is protected, if the tool can tell, and mention it.
 
 ## Step 3: Write the files
 
@@ -77,7 +97,7 @@ Also use it to check answers: "check answers for <TICKET-ID>".
 Use `/grill-with-docs` for a quick grill on your own, with no questions for anyone else.
 
 - Tickets: see `docs/agents/issue-tracker.md` for which tracker this repo uses and how to reach it.
-- Glossary: `GLOSSARY.md`. Updated during the session, after approval.
+- Glossary: `CONTEXT.md` (Matt Pocock's `domain-modeling` format). Updated during the session, after approval.
 - Decision records: <DECISION RECORDS>.
 
 ## Roles
@@ -102,9 +122,14 @@ People are not fixed here. In a grill session:
 
 - Use the tool named in `docs/agents/issue-tracker.md` for all ticket reads and writes.
 - Show every comment, label or field change to the user and wait for approval before writing.
-- Labels: the "waiting" label when questions are posted, the "done" label when no blocking
-  question is left. The label names are in `docs/agents/issue-tracker.md`.
-- The ticket is the source of truth. Decisions go on the ticket or in `GLOSSARY.md`, never only in chat.
+- Labels: exactly one at a time. The "waiting" label while a blocking question is open;
+  the "meeting" label while the grill is paused for a live meeting; the "done" label
+  when neither applies. "Done" means ready for a spec, not that every question
+  is answered: open non-blocking questions are listed in the grill summary.
+  The label names are in `docs/agents/issue-tracker.md`.
+- Next step after a grill: `/to-spec`, run in the same session, or in a new session after
+  the agent has read the ticket and its "Grill summary" comment.
+- The ticket is the source of truth. Decisions go on the ticket, in `CONTEXT.md` or in a decision record, never only in chat.
 - After every grill session, live or async, post a "Grill summary" comment on the ticket
   in the format from `/grill-with-team`. Show it to the user and wait for approval first.
 ~~~
@@ -129,6 +154,9 @@ Used by `/grill-with-team`.
 | Find a person | <how> |
 | Comment format | <format> |
 | Waiting label | `<waiting label>` |
+| Meeting label | `<meeting label>` |
+| Reply time | <reply time, for example 2 working days> |
+| Grill docs | <Branch per ticket / Default branch / Current branch / Don't commit> |
 | Done label | `<done label>` |
 
 Not verified: <list anything the user couldn't confirm, or "nothing">.
@@ -147,7 +175,7 @@ only loaded when someone grills.
 
 ## Step 4: Labels in the tracker
 
-Ask whether the two labels exist. If not, offer to create them with the tracker tool.
+Ask whether the three labels exist. If not, offer to create them with the tracker tool.
 Create them only after approval. If the tool can't create labels, tell the user to
 create them by hand.
 
@@ -167,4 +195,8 @@ Tell the user:
   - OpenCode: `@grill-with-team <TICKET-ID>`
   - Pi: `/skill:grill-with-team <TICKET-ID>`
 
-Suggest committing the changed files, so the whole team gets the same setup.
+Offer to commit the changed files, so the whole team gets the same setup. Follow the
+"Grill docs" choice: with "Branch per ticket", use a branch named `grill/setup` and offer
+a pull request, and tell the user to merge it before the first grill: grills read these
+settings from the default branch. Stage only the files setup changed, by path. Never switch branches,
+stash or discard over uncommitted changes without asking.

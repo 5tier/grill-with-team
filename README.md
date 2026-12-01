@@ -25,6 +25,8 @@ Team members can use different agents on the same repository.
 
 - Matt Pocock's skills, with `/setup-matt-pocock-skills` already run in the repo.
 - A way for the agent to read and write ticket comments, for example your tracker's MCP server.
+- To commit grill docs: push access to the repo, and for "Branch per ticket" a way to open
+  pull requests (for example `gh` or `glab`).
 
 ## Install
 
@@ -99,16 +101,67 @@ In the repository, start your agent and run the setup skill:
 | OpenCode | `@setup-grill-with-team` |
 | Pi | `/skill:setup-grill-with-team` |
 
-It asks about your tracker, labels, where decisions are recorded and which agents the
-team uses. It shows every change before writing, and then:
+It checks that Matt Pocock's `grilling` and `domain-modeling` skills are installed, then
+asks one question at a time, each with a recommended answer:
+
+| Setting | Recommended | What it's for |
+|---|---|---|
+| Tracker, tool, ticket ID format, mention syntax | read from `docs/agents/issue-tracker.md` | Reading tickets and posting comments |
+| Labels | `grill-waiting`, `grill-meeting`, `grill-done` | Where each ticket stands (see below) |
+| Decision records | whatever the repo uses, ADRs in `docs/adr/` or decision tickets | Where hard-to-reverse decisions go |
+| Reply time | 2 working days | How long people get to answer before a live meeting is suggested |
+| Grill docs | Branch per ticket | Where glossary and ADR changes are committed (see below) |
+| Agents | the ones your team uses | Which instruction files get the pointer line |
+
+It shows every change before writing, and then:
 
 - writes `docs/agents/grill-sessions.md` (roles and rules)
-- adds a "Grill sessions" section to `docs/agents/issue-tracker.md`
+- adds a "Grill sessions" section with the settings above to `docs/agents/issue-tracker.md`
 - adds one pointer line to the instruction files your agents read:
   `AGENTS.md` (Copilot, Codex, OpenCode, Pi), `CLAUDE.md` (Claude Code), or both
+- offers to create the three labels in the tracker
+
+The glossary is `CONTEXT.md`, as in Matt Pocock's `domain-modeling`. If the repo has
+another glossary file, such as `GLOSSARY.md`, setup offers to move its terms into
+`CONTEXT.md`.
 
 The rules are only loaded when someone grills, not in every session.
-Commit the changed files so the whole team gets the same setup.
+Setup commits its changes the way "Grill docs" says. With "Branch per ticket" it uses a
+`grill/setup` branch and a pull request: merge it before the first grill.
+Run setup again at any time to change a setting. It keeps your earlier choices and only
+asks about what's missing or what you want to change.
+
+### Labels
+
+A ticket has exactly one of the three labels at a time:
+
+| Label | Means | Who acts |
+|---|---|---|
+| `grill-waiting` | Blocking questions are posted and waiting for answers | The people mentioned |
+| `grill-meeting` | The grill is paused for a live meeting | Whoever books meetings |
+| `grill-done` | No blocking question is open; ready for `/to-spec` | Whoever writes the spec |
+
+`grill-done` doesn't mean every question is answered: open non-blocking questions are
+listed in the grill summary, with an owner.
+
+The grill pauses for a live meeting when two people give conflicting answers, when an
+answer changes the scope of the ticket, or when two rounds have each been open for the
+reply time with blocking questions still unanswered.
+
+### Grill docs: where the glossary and ADR changes go
+
+Like `domain-modeling`, the grill writes `CONTEXT.md` and ADR files in your working copy.
+Ticket comments link to them, so they're committed and pushed when a comment is posted:
+
+| Grill docs | Commits go to |
+|---|---|
+| Branch per ticket (recommended) | `grill/<ticket-id>` with a pull request, so the team reviews glossary changes |
+| Default branch | The default branch, pushed directly (needs push rights) |
+| Current branch | Whatever branch you're on |
+| Don't commit | Nowhere; comments say "not committed yet" |
+
+The grill only commits the docs files it wrote. It never switches branches, stashes or
+discards over your uncommitted work without asking.
 
 ## Use
 
@@ -130,6 +183,55 @@ At the end, approve the draft comment. When people have replied:
 ```text
 check answers for PROJ-123
 ```
+
+### Example
+
+A shortened session on `PROJ-123 Wishlist` ("a heart icon on each product adds it to
+the wishlist"). Sara is in the room; Anna, the BA, is not.
+
+> **🧑 Sara:** `/grill-with-team PROJ-123`. I'm Sara, Dev and PO.
+>
+> **🤖 Agent:** The glossary defines **Saved Basket** and says *Avoid: wishlist*, so Q1 starts there.
+> Git: grill docs go on `grill/PROJ-123`. You're on `feature/payments` with uncommitted work; I won't touch it.
+>
+> **Q1 [BA, blocking]** Is the Wishlist a new thing, separate from the Saved Basket?
+> Recommended: yes. Products are added one at a time, and the basket doesn't change.
+> **Q2 [PO, blocking]** Can products be moved from the Wishlist into the basket? Recommended: not in this ticket.
+>
+> For each: answer, "leave to &lt;person&gt;", or "park it".
+>
+> **🧑 Sara:** Q1 agree, call it Wishlist. Q2 agree.
+>
+> **🤖 Agent:** Proposed for `CONTEXT.md`: **Wishlist**: a Customer's private list of products they might buy later.
+> Approve? And should I switch to `grill/PROJ-123` first? Your changes come along, untouched.
+>
+> **Q3 [BA, blocking]** How does a Customer remove a product from the Wishlist? …
+>
+> **🧑 Sara:** Yes and yes. Q3 leave to Anna.
+>
+> **🤖 Agent:** Anna Lind, username `anna.lind`? Here is the draft comment. On approval I commit only
+> `CONTEXT.md` to `grill/PROJ-123`, open a pull request, post the comment and add `grill-waiting`.
+
+Posted on the ticket:
+
+> ### Grill questions, async round 1
+> **@anna.lind (BA)**
+>
+> **Q3 [blocking]** How does a Customer remove a product from the Wishlist?
+> Recommended: clicking the filled heart again removes it.
+> Why: people expect the heart to work both ways.
+>
+> **Decided so far**
+> - Q1: The Wishlist is separate from the Saved Basket. (Sara, in the room)
+> - Q2: No moving products into the basket in this ticket. (Sara, in the room)
+>
+> **Glossary changes** (`CONTEXT.md`, in the pull request)
+> - Wishlist: a Customer's private list of products they might buy later.
+
+Anna replies "Q3: agree" on the ticket. Later, in a new session, `check answers for PROJ-123`
+checks that Anna, the owner, answered. It then records the decision, asks any questions that were
+held back, and posts a **Grill summary**. The label moves to `grill-done`, and the next step is to
+merge the pull request and run `/to-spec`.
 
 ## Repository layout
 
