@@ -48,6 +48,24 @@ These words mean the same thing in every tracker:
 - **Label:** a tag or label on the ticket. Names come from the tracker file:
   the "waiting" label and the "done" label.
 
+## Labels
+
+The ticket has exactly one of the two labels, never both:
+
+- **"waiting":** at least one blocking question is posted on the ticket and not answered yet.
+- **"done":** no blocking question is open. Open non-blocking questions don't change this;
+  they are listed in the comments.
+
+Set the labels after every post: add the one that applies and remove the other.
+A round with only non-blocking questions on a "done" ticket keeps "done".
+
+## Question numbers
+
+Number questions Q1, Q2, … per ticket, not per session. Every line in a ticket comment
+that is about a question starts with its number, also in "Decided" and "Open" lists,
+so the numbers can always be read back from the ticket. When grilling a ticket again,
+continue from the highest number in its earlier grill comments. Never reuse a number.
+
 ## Every question has a suggested role
 
 Mark each question with the role that should answer it: **BA**, **PO**, **Dev** or **QA**
@@ -119,7 +137,7 @@ Use when the user runs `/grill-with-team <TICKET-ID>`.
    When someone joins, offer them the questions already left to them in this session.
 3. Grill in rounds, following `grilling`: map the design tree, and ask every question
    whose prerequisites are settled together in one round. Give each question a number
-   (count on across rounds), a suggested role, a recommended answer, and **blocking** or
+   (see "Question numbers"), a suggested role, a recommended answer, and **blocking** or
    **non-blocking**. Wait for the replies to the whole round before the next one.
 4. For each question in the round, the user replies in one of three ways:
    - **An answer:** record it as a decision. If it settles a term or a hard decision,
@@ -140,8 +158,8 @@ Use when the user runs `/grill-with-team <TICKET-ID>`.
    If it lists docs changes, ask about committing them in the same message
    (see "Commit docs before you point to them").
 8. After approval, commit the docs if the user agreed. Then post the comment on the ticket
-   and mention each named person, using the tracker's mention syntax. Add the "waiting"
-   label. If a call fails, for example because the label doesn't exist, report it.
+   and mention each named person, using the tracker's mention syntax. Set the labels
+   (see "Labels"). If a call fails, for example because the label doesn't exist, report it.
 9. Tell the user what was posted, to whom, and which questions were held back.
 
 ## Mode 2: Check answers
@@ -165,7 +183,7 @@ Use when the user says "check answers for <TICKET-ID>".
    - show the user the decision summary (format below) and wait for approval.
      Ask about committing the docs changes in the same message
    - commit the docs if the user agreed, then post the summary on the ticket
-   - remove the "waiting" label, and add the "done" label
+   - set the labels (see "Labels"): "done", not "waiting"
 
 ## Stop and recommend a live meeting when
 
@@ -220,7 +238,7 @@ Why: <one line>
 Held back for the next round: <number> questions that depend on these answers.
 
 **Decided so far**
-- <decision>
+- Q<n>: <decision>
 
 **Glossary changes** (`CONTEXT.md`)
 - <term>: <definition> (<link, or "not committed yet">)
@@ -237,10 +255,10 @@ Held back for the next round: <number> questions that depend on these answers.
 ```markdown
 ### Grill summary
 **Decided**
-- <decision> (<mention>)
+- Q<n>: <decision> (<mention>)
 
 **Open (non-blocking)**
-- <question>, owner: <mention>
+- Q<n>: <question>, owner: <mention>
 
 **Glossary changes**
 - <term>: <definition>
