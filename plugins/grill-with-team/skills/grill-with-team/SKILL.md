@@ -217,10 +217,22 @@ how the decisions were made.
 - two async rounds have passed and blocking questions are still open. Count only the
   "Grill questions" comments posted after the last "Grill paused" comment, so a meeting
   starts the count again. The round numbers in the headings keep counting up.
+  A round only counts once it has been on the ticket for at least the **reply time**
+  (see below) without its blocking questions being answered. A younger round hasn't
+  had a fair chance yet.
 - two people give conflicting answers
 - an answer changes the scope of the ticket
 
-Don't start another round. Instead:
+**Reply time:** the "Reply time" setting in the tracker file's "Grill sessions" section,
+for example "2 working days". If it isn't set, use 2 working days and tell the user to
+run `/setup-grill-with-team` again to set it. Work out a round's age from the timestamp
+of its comment on the ticket, not from this chat. Working days are Monday to Friday.
+
+If the only thing missing for this trigger is time (two rounds, but the newer one is
+younger than the reply time), don't recommend a meeting and don't post anything.
+Tell the user when the round reaches the reply time, and to check answers again then.
+
+When a trigger applies, don't start another round. Instead:
 
 1. Tell the user why, and who should be in the meeting.
 2. Draft a comment for the ticket (format "Comment format: live meeting needed"), so

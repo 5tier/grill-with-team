@@ -68,6 +68,8 @@ Ask one question at a time, each with a recommended answer. Read
    for the ones that are missing.
 8. **Decision records:** tickets in the tracker, or ADR files in `docs/adr/`?
    Recommended: whatever the repo already uses. Check for a `docs/adr/` folder.
+9. **Reply time:** how long people get to answer a round before it counts toward the
+   "two async rounds, then a live meeting" rule. Recommended: 2 working days.
 
 ## Step 3: Write the files
 
@@ -145,6 +147,7 @@ Used by `/grill-with-team`.
 | Comment format | <format> |
 | Waiting label | `<waiting label>` |
 | Meeting label | `<meeting label>` |
+| Reply time | <reply time, for example 2 working days> |
 | Done label | `<done label>` |
 
 Not verified: <list anything the user couldn't confirm, or "nothing">.
