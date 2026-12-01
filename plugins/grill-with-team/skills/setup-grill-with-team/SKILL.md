@@ -19,11 +19,19 @@ Safe to run again: update what exists, never add a second copy.
 
 Check and report to the user:
 
-1. Is `/grill-with-docs` available (Matt Pocock's skills)? If not, tell the user to install
-   them first (`npx skills add mattpocock/skills`) and stop.
+1. Are Matt Pocock's `grilling` and `domain-modeling` skills available? `/grill-with-team`
+   builds on these two. Check your skill list for them, with or without a plugin prefix
+   (for example `mattpocock-skills:grilling`). Don't look for `grill-with-docs`: it can only
+   be started by a user, so agents can't see it, even when it is installed.
+   If either is missing, tell the user to install Matt Pocock's skills first
+   (`npx skills add mattpocock/skills`) and stop.
 2. Does `docs/agents/issue-tracker.md` exist? If not, tell the user to run
    `/setup-matt-pocock-skills` first and stop.
-3. Does `GLOSSARY.md` exist? If not, offer to create it with a one-line heading.
+3. Where is the glossary? Matt Pocock's skills use `CONTEXT.md` at the repo root, or a
+   `CONTEXT-MAP.md` that points to one `CONTEXT.md` per context. Report which one exists.
+   If neither exists, that's fine: `domain-modeling` creates `CONTEXT.md` when the first
+   term is settled. If the repo has another glossary file (for example `GLOSSARY.md`),
+   tell the user and recommend moving its terms into `CONTEXT.md`, so there is one glossary.
 4. Does `docs/agents/grill-sessions.md` exist? If yes, this is an update: read it and
    keep the user's earlier choices as defaults.
 5. Which agent instructions files does the repo have? The team may use different agents,
@@ -77,7 +85,7 @@ Also use it to check answers: "check answers for <TICKET-ID>".
 Use `/grill-with-docs` for a quick grill on your own, with no questions for anyone else.
 
 - Tickets: see `docs/agents/issue-tracker.md` for which tracker this repo uses and how to reach it.
-- Glossary: `GLOSSARY.md`. Updated during the session, after approval.
+- Glossary: `CONTEXT.md` (Matt Pocock's `domain-modeling` format). Updated during the session, after approval.
 - Decision records: <DECISION RECORDS>.
 
 ## Roles
@@ -104,7 +112,7 @@ People are not fixed here. In a grill session:
 - Show every comment, label or field change to the user and wait for approval before writing.
 - Labels: the "waiting" label when questions are posted, the "done" label when no blocking
   question is left. The label names are in `docs/agents/issue-tracker.md`.
-- The ticket is the source of truth. Decisions go on the ticket or in `GLOSSARY.md`, never only in chat.
+- The ticket is the source of truth. Decisions go on the ticket, in `CONTEXT.md` or in a decision record, never only in chat.
 - After every grill session, live or async, post a "Grill summary" comment on the ticket
   in the format from `/grill-with-team`. Show it to the user and wait for approval first.
 ~~~

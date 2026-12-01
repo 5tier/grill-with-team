@@ -1,17 +1,28 @@
 ---
 name: grill-with-team
-description: Run a /grill-with-docs session on a ticket where each question is marked with the role that should answer it. Questions nobody present can answer are posted as a ticket comment to a named person, in whatever issue tracker the repo uses. Also continues the grill when answers come back. Use when BA, PO, Dev and QA grill a ticket together, when someone is missing, when a question should go to someone outside the room, or when the user says "check answers for" a ticket.
+description: Run a /grill-with-docs style grill (Matt Pocock's grilling and domain-modeling skills) on a ticket where each question is marked with the role that should answer it. Questions nobody present can answer are posted as a ticket comment to a named person, in whatever issue tracker the repo uses. Also continues the grill when answers come back. Use when BA, PO, Dev and QA grill a ticket together, when someone is missing, when a question should go to someone outside the room, or when the user says "check answers for" a ticket.
 ---
 
 # Grill with team
 
 A `/grill-with-docs` session for a team. Each question goes to the right person,
 whether they are in the room or not.
+
+`/grill-with-docs` is only a wrapper that users start by hand: it can't be called by an
+agent. It runs two of Matt Pocock's skills, and this skill builds on those directly:
+
+- **`grilling`:** how to grill (a design tree, asked in rounds).
+- **`domain-modeling`:** how to keep the glossary (`CONTEXT.md`) and the decision records.
+
+Load both skills now, with your agent's skill tool. Where this skill and those two
+disagree, this skill wins: it adds roles, people, the ticket and approvals.
 The ticket is the source of truth. Questions that can't be answered in the
 session go to a named person as a ticket comment. Never only through chat history.
 
 Read first:
 - `docs/agents/grill-sessions.md`: defines the roles and the rules.
+- `CONTEXT.md` at the repo root: the glossary. If there is a `CONTEXT-MAP.md` instead,
+  it points to one `CONTEXT.md` per context: use the one that fits the ticket.
 - `docs/agents/issue-tracker.md`: which tracker this repo uses (for example YouTrack,
   Jira, GitHub Issues, GitLab or Azure DevOps), how to reach it, how to mention a person,
   and which labels to use.
@@ -22,9 +33,9 @@ If the tracker file doesn't say how to read and write comments, stop and ask the
 Don't guess the tracker or its commands.
 
 This skill works the same in GitHub Copilot, Claude Code, Codex, OpenCode and Pi.
-Where it says `/grill-with-docs` or `/setup-grill-with-team`, use the way your agent
-starts a skill: for example `$grill-with-docs` in Codex, `@grill-with-docs` in OpenCode,
-`/skill:grill-with-docs` in Pi, or the plugin name as a prefix in Claude Code.
+Where it says `/setup-grill-with-team`, use the way your agent starts a skill:
+for example `$setup-grill-with-team` in Codex, `@setup-grill-with-team` in OpenCode,
+`/skill:setup-grill-with-team` in Pi, or the plugin name as a prefix in Claude Code.
 
 ## Words used here
 
@@ -43,11 +54,16 @@ Mark each question with the role that should answer it: **BA**, **PO**, **Dev** 
 (see the role table in `docs/agents/grill-sessions.md`). If you're unsure, pick the best fit and say why.
 The role is only a suggestion. The user decides who answers.
 
-Ask in the session like this, and end with the options:
+Ask in the session like this. A round can hold several questions; end the round
+with the options once:
 
 > **Q3 [BA, blocking]** Should a failed save keep the entered values?
 > Recommended: yes, keep them. Why: the user shouldn't have to type them again.
-> Answer, "leave to <person>", or "park it".
+>
+> **Q4 [QA, non-blocking]** Should we test a save that fails twice in a row?
+> Recommended: yes. Why: that is when people lose patience and retype.
+>
+> For each: answer, "leave to <person>", or "park it".
 
 ## Use plain language
 
@@ -60,7 +76,7 @@ Write every question, recommendation and comment so they can answer without aski
   not "Should the form state persist on a 4xx from the save endpoint?"
 - No code names, class names, table names or file paths in BA, PO and QA questions.
   Technical detail is fine in Dev questions.
-- Use the terms from `GLOSSARY.md`. If a term is new or unclear, explain it in a few words.
+- Use the terms from `CONTEXT.md`. If a term is new or unclear, explain it in a few words.
 - Make the recommendation a clear choice: "Yes, keep them." or "No, clear the form."
 - Keep "Why" to one short line that a non-developer understands.
 - If a question needs background, add one sentence of context before it. No more.
@@ -69,34 +85,43 @@ Write every question, recommendation and comment so they can answer without aski
 
 ## Keep the docs up to date
 
-This skill builds on `/grill-with-docs`. Do everything it does with the docs,
-during the session, not only at the end:
+Follow `domain-modeling` for the docs, during the session, not only at the end.
+One difference: `domain-modeling` writes changes right away. Here the team is reading
+along, so propose each change first and write it after the user approves.
 
 - **Glossary:** when a domain term is settled, or a term is used in two ways,
-  propose the change to `GLOSSARY.md` right away: the term and a one-line definition
-  in plain language. Write it after the user approves.
-- **Decisions:** when a decision is hard to explain later, or has real alternatives,
-  propose a decision record: the decision, the reason, and the options not chosen.
+  propose the change to `CONTEXT.md` right away, in the format `domain-modeling` uses:
+  the term and a short definition in plain language. Write it after the user approves.
+  Create `CONTEXT.md` when the first term is settled, if it doesn't exist yet.
+- **Decisions:** when a decision meets the three tests in `domain-modeling` (hard to
+  reverse, surprising without context, a real trade-off), propose a decision record: the decision, the reason, and the options not chosen.
   Use the repo's convention: decision tickets in the tracker, or ADR files in
-  `docs/adr/`, as `docs/agents/grill-sessions.md` says. Create it after the user approves.
+  `docs/adr/` in the format `domain-modeling` uses, as `docs/agents/grill-sessions.md` says. Create it after the user approves.
 - **Only settled answers go into the docs.** A term or decision that waits on a question
   left to someone stays out until the answer comes back. Note it as pending.
-- **Challenge the glossary.** If someone uses a term differently from `GLOSSARY.md`,
-  say so and ask which meaning is right, as `/grill-with-docs` does.
+- **Challenge the glossary.** If someone uses a term differently from `CONTEXT.md`,
+  say so and ask which meaning is right, as `domain-modeling` does.
 - List every docs change in the next ticket comment and in the grill summary.
+- **Commit docs before you point to them.** A ticket comment that lists docs changes is
+  read on the tracker, where only committed files exist. Before posting it, offer to
+  commit and push the changed docs files (`CONTEXT.md`, ADR files), and link to them.
+  If the user doesn't want to commit yet, say in the comment that the change is
+  "not committed yet", so nobody looks for a file that isn't there.
 
 ## Mode 1: Grill
 
 Use when the user runs `/grill-with-team <TICKET-ID>`.
 
-1. Read the ticket, `GLOSSARY.md` and the linked decision tickets.
+1. Read the ticket, `CONTEXT.md` and the linked decision records.
    Check the code where a question can be answered from it.
 2. Ask who is present and in which role. Don't ask for anyone else yet.
    The user can change this at any time, for example "Anna joins as QA" or "PO has left".
    When someone joins, offer them the questions already left to them in this session.
-3. Grill one question at a time, following the `/grill-with-docs` rules:
-   each question with a suggested role, a recommended answer, and **blocking** or **non-blocking**.
-4. For each question, the user replies in one of three ways:
+3. Grill in rounds, following `grilling`: map the design tree, and ask every question
+   whose prerequisites are settled together in one round. Give each question a number
+   (count on across rounds), a suggested role, a recommended answer, and **blocking** or
+   **non-blocking**. Wait for the replies to the whole round before the next one.
+4. For each question in the round, the user replies in one of three ways:
    - **An answer:** record it as a decision. If it settles a term or a hard decision,
      propose the docs change (see "Keep the docs up to date"). Then go on.
    - **"Leave to <person>"** (for example "leave to Anna" or "leave to anna.lind"):
@@ -105,15 +130,18 @@ Use when the user runs `/grill-with-team <TICKET-ID>`.
      - Add the question to that person's list, and go on with the next question.
      - Remember the person. If the user later says "leave to Anna" again, reuse the same username.
    - **"Park it"** without a person: add it to the unassigned list, and go on.
-5. Questions that depend on an answer still waiting with someone: don't ask them yet.
-   Keep them for the next round.
+5. Recompute what can be asked. Questions that depend on an answer still waiting with
+   someone: don't ask them yet. Keep them for a later round.
 6. When nothing more can be answered in the session:
    - For each unassigned question, ask the user: "Who should answer this? Give me a name or username."
      Suggest the person already used for that role in this session, if any.
    - Show the user each person's list, so they can move a question to someone else.
 7. Show the user the draft comment (format below). **Wait for approval.** Never post without it.
-8. After approval, post the comment on the ticket and mention each named person,
-   using the tracker's mention syntax. Add the "waiting" label.
+   If it lists docs changes, ask about committing them in the same message
+   (see "Commit docs before you point to them").
+8. After approval, commit the docs if the user agreed. Then post the comment on the ticket
+   and mention each named person, using the tracker's mention syntax. Add the "waiting"
+   label. If a call fails, for example because the label doesn't exist, report it.
 9. Tell the user what was posted, to whom, and which questions were held back.
 
 ## Mode 2: Check answers
@@ -131,15 +159,18 @@ Use when the user says "check answers for <TICKET-ID>".
    and the held-back questions that can now be asked.
 4. Continue with Mode 1 from step 3 for the new and held-back questions.
 5. When no blocking question is open:
-   - show the user the decision summary (format below) and wait for approval
-   - post it on the ticket
+   - propose the glossary changes and decision records that were pending on answers,
+     and write them after the user approves. Do this before the summary, so the
+     summary lists them as done
+   - show the user the decision summary (format below) and wait for approval.
+     Ask about committing the docs changes in the same message
+   - commit the docs if the user agreed, then post the summary on the ticket
    - remove the "waiting" label, and add the "done" label
-   - propose the glossary changes and decision records that were pending on answers.
-     Changes need the user's approval.
 
 ## Stop and recommend a live meeting when
 
-- two async rounds have passed and blocking questions are still open
+- two async rounds (question comments on the ticket) have passed and blocking
+  questions are still open
 - two people give conflicting answers
 - an answer changes the scope of the ticket
 
@@ -150,7 +181,7 @@ Say so to the user. Don't start another round.
 - Never answer for another person. Never guess a missing answer or a username.
 - Never post, edit or label in the tracker without the user's approval.
 - Never edit or delete other people's comments.
-- Everything decided ends up on the ticket or in `GLOSSARY.md`, not only in this chat.
+- Everything decided ends up on the ticket, in `CONTEXT.md` or in a decision record, not only in this chat.
 - If a tracker call fails, or the tracker doesn't support labels or mentions,
   report it to the user. Don't assume it worked.
 
@@ -158,8 +189,15 @@ Say so to the user. Don't start another round.
 
 Replace `<mention>` with the tracker's mention syntax for the person.
 
+- `<N>` is the async round: the number of "Grill questions" comments already on the
+  ticket, plus one. Rounds asked in the room don't count. Read the ticket to find it.
+- Keep the question numbers from the session (Q2, Q4, …), so answers can be matched
+  to the session and to later comments. Don't renumber.
+- A person who answers for more than one role: list the roles, for example `(BA, PO)`.
+- Leave out any section below that would be empty.
+
 ```markdown
-### Grill questions, round <N>
+### Grill questions, async round <N>
 Please reply in this ticket. Answer "agree", correct the recommendation,
 or say who should answer instead.
 
@@ -180,6 +218,18 @@ Recommended: <answer>
 Why: <one line>
 
 Held back for the next round: <number> questions that depend on these answers.
+
+**Decided so far**
+- <decision>
+
+**Glossary changes** (`CONTEXT.md`)
+- <term>: <definition> (<link, or "not committed yet">)
+
+**Decision records**
+- <TICKET-ID or link to docs/adr/file>: <title>
+
+**Pending docs changes** (waiting on answers)
+- <term or decision>, waiting for: <mention>
 ```
 
 ## Comment format: decision summary
@@ -196,8 +246,11 @@ Held back for the next round: <number> questions that depend on these answers.
 - <term>: <definition>
 
 **Decision records**
-- <TICKET-ID or docs/adr/file>: <title>
+- <TICKET-ID or link to docs/adr/file>: <title>
 
 **Pending docs changes** (waiting on answers)
 - <term or decision>, waiting for: <mention>
 ```
+
+Leave out any section that would be empty. Link to committed docs files; mark
+uncommitted ones "not committed yet".
