@@ -131,6 +131,55 @@ At the end, approve the draft comment. When people have replied:
 check answers for PROJ-123
 ```
 
+### Example
+
+A shortened session on `PROJ-123 Wishlist` ("a heart icon on each product adds it to
+the wishlist"). Sara is in the room; Anna, the BA, is not.
+
+> **🧑 Sara:** `/grill-with-team PROJ-123`. I'm Sara, Dev and PO.
+>
+> **🤖 Agent:** The glossary defines **Saved Basket** and says *Avoid: wishlist*, so Q1 starts there.
+> Git: grill docs go on `grill/PROJ-123`. You're on `feature/payments` with uncommitted work; I won't touch it.
+>
+> **Q1 [BA, blocking]** Is the Wishlist a new thing, separate from the Saved Basket?
+> Recommended: yes. Products are added one at a time, and the basket doesn't change.
+> **Q2 [PO, blocking]** Can products be moved from the Wishlist into the basket? Recommended: not in this ticket.
+>
+> For each: answer, "leave to &lt;person&gt;", or "park it".
+>
+> **🧑 Sara:** Q1 agree, call it Wishlist. Q2 agree.
+>
+> **🤖 Agent:** Proposed for `CONTEXT.md`: **Wishlist**: a Customer's private list of products they might buy later.
+> Approve? And should I switch to `grill/PROJ-123` first? Your changes come along, untouched.
+>
+> **Q3 [BA, blocking]** How does a Customer remove a product from the Wishlist? …
+>
+> **🧑 Sara:** Yes and yes. Q3 leave to Anna.
+>
+> **🤖 Agent:** Anna Lind, username `anna.lind`? Here is the draft comment. On approval I commit only
+> `CONTEXT.md` to `grill/PROJ-123`, open a pull request, post the comment and add `grill-waiting`.
+
+Posted on the ticket:
+
+> ### Grill questions, async round 1
+> **@anna.lind (BA)**
+>
+> **Q3 [blocking]** How does a Customer remove a product from the Wishlist?
+> Recommended: clicking the filled heart again removes it.
+> Why: people expect the heart to work both ways.
+>
+> **Decided so far**
+> - Q1: The Wishlist is separate from the Saved Basket. (Sara, in the room)
+> - Q2: No moving products into the basket in this ticket. (Sara, in the room)
+>
+> **Glossary changes** (`CONTEXT.md`, in the pull request)
+> - Wishlist: a Customer's private list of products they might buy later.
+
+Anna replies "Q3: agree" on the ticket. Later, in a new session, `check answers for PROJ-123`
+checks that Anna, the owner, answered. It then records the decision, asks any questions that were
+held back, and posts a **Grill summary**. The label moves to `grill-done`, and the next step is to
+merge the pull request and run `/to-spec`.
+
 ## Repository layout
 
 ```
