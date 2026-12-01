@@ -25,6 +25,8 @@ Team members can use different agents on the same repository.
 
 - Matt Pocock's skills, with `/setup-matt-pocock-skills` already run in the repo.
 - A way for the agent to read and write ticket comments, for example your tracker's MCP server.
+- To commit grill docs: push access to the repo, and for "Branch per ticket" a way to open
+  pull requests (for example `gh` or `glab`).
 
 ## Install
 
@@ -99,16 +101,67 @@ In the repository, start your agent and run the setup skill:
 | OpenCode | `@setup-grill-with-team` |
 | Pi | `/skill:setup-grill-with-team` |
 
-It asks about your tracker, labels, where decisions are recorded and which agents the
-team uses. It shows every change before writing, and then:
+It checks that Matt Pocock's `grilling` and `domain-modeling` skills are installed, then
+asks one question at a time, each with a recommended answer:
+
+| Setting | Recommended | What it's for |
+|---|---|---|
+| Tracker, tool, ticket ID format, mention syntax | read from `docs/agents/issue-tracker.md` | Reading tickets and posting comments |
+| Labels | `grill-waiting`, `grill-meeting`, `grill-done` | Where each ticket stands (see below) |
+| Decision records | whatever the repo uses, ADRs in `docs/adr/` or decision tickets | Where hard-to-reverse decisions go |
+| Reply time | 2 working days | How long people get to answer before a live meeting is suggested |
+| Grill docs | Branch per ticket | Where glossary and ADR changes are committed (see below) |
+| Agents | the ones your team uses | Which instruction files get the pointer line |
+
+It shows every change before writing, and then:
 
 - writes `docs/agents/grill-sessions.md` (roles and rules)
-- adds a "Grill sessions" section to `docs/agents/issue-tracker.md`
+- adds a "Grill sessions" section with the settings above to `docs/agents/issue-tracker.md`
 - adds one pointer line to the instruction files your agents read:
   `AGENTS.md` (Copilot, Codex, OpenCode, Pi), `CLAUDE.md` (Claude Code), or both
+- offers to create the three labels in the tracker
+
+The glossary is `CONTEXT.md`, as in Matt Pocock's `domain-modeling`. If the repo has
+another glossary file, such as `GLOSSARY.md`, setup offers to move its terms into
+`CONTEXT.md`.
 
 The rules are only loaded when someone grills, not in every session.
-Commit the changed files so the whole team gets the same setup.
+Setup commits its changes the way "Grill docs" says. With "Branch per ticket" it uses a
+`grill/setup` branch and a pull request: merge it before the first grill.
+Run setup again at any time to change a setting. It keeps your earlier choices and only
+asks about what's missing or what you want to change.
+
+### Labels
+
+A ticket has exactly one of the three labels at a time:
+
+| Label | Means | Who acts |
+|---|---|---|
+| `grill-waiting` | Blocking questions are posted and waiting for answers | The people mentioned |
+| `grill-meeting` | The grill is paused for a live meeting | Whoever books meetings |
+| `grill-done` | No blocking question is open; ready for `/to-spec` | Whoever writes the spec |
+
+`grill-done` doesn't mean every question is answered: open non-blocking questions are
+listed in the grill summary, with an owner.
+
+The grill pauses for a live meeting when two people give conflicting answers, when an
+answer changes the scope of the ticket, or when two rounds have each been open for the
+reply time with blocking questions still unanswered.
+
+### Grill docs: where the glossary and ADR changes go
+
+Like `domain-modeling`, the grill writes `CONTEXT.md` and ADR files in your working copy.
+Ticket comments link to them, so they're committed and pushed when a comment is posted:
+
+| Grill docs | Commits go to |
+|---|---|
+| Branch per ticket (recommended) | `grill/<ticket-id>` with a pull request, so the team reviews glossary changes |
+| Default branch | The default branch, pushed directly (needs push rights) |
+| Current branch | Whatever branch you're on |
+| Don't commit | Nowhere; comments say "not committed yet" |
+
+The grill only commits the docs files it wrote. It never switches branches, stashes or
+discards over your uncommitted work without asking.
 
 ## Use
 
