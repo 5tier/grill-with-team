@@ -110,8 +110,12 @@ People are not fixed here. In a grill session:
 
 - Use the tool named in `docs/agents/issue-tracker.md` for all ticket reads and writes.
 - Show every comment, label or field change to the user and wait for approval before writing.
-- Labels: the "waiting" label when questions are posted, the "done" label when no blocking
-  question is left. The label names are in `docs/agents/issue-tracker.md`.
+- Labels: exactly one at a time. The "waiting" label while a blocking question is open;
+  the "done" label when none is. "Done" means ready for a spec, not that every question
+  is answered: open non-blocking questions are listed in the grill summary.
+  The label names are in `docs/agents/issue-tracker.md`.
+- Next step after a grill: `/to-spec`, run in the same session, or in a new session after
+  the agent has read the ticket and its "Grill summary" comment.
 - The ticket is the source of truth. Decisions go on the ticket, in `CONTEXT.md` or in a decision record, never only in chat.
 - After every grill session, live or async, post a "Grill summary" comment on the ticket
   in the format from `/grill-with-team`. Show it to the user and wait for approval first.

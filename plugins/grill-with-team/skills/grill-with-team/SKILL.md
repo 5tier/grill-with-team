@@ -53,8 +53,13 @@ These words mean the same thing in every tracker:
 The ticket has exactly one of the two labels, never both:
 
 - **"waiting":** at least one blocking question is posted on the ticket and not answered yet.
-- **"done":** no blocking question is open. Open non-blocking questions don't change this;
-  they are listed in the comments.
+- **"done":** no blocking question is open, so the ticket is ready for a spec.
+  It does **not** mean every question is answered: non-blocking questions can still be
+  open. They are listed under "Open" in the grill summary, with an owner.
+
+Open non-blocking questions stay on this ticket as comments. Don't create a new ticket
+for them. Only an answer that changes the scope can lead to a new ticket, and that is
+decided in a live meeting (see "Stop and recommend a live meeting").
 
 Set the labels after every post: add the one that applies and remove the other.
 A round with only non-blocking questions on a "done" ticket keeps "done".
@@ -184,6 +189,23 @@ Use when the user says "check answers for <TICKET-ID>".
      Ask about committing the docs changes in the same message
    - commit the docs if the user agreed, then post the summary on the ticket
    - set the labels (see "Labels"): "done", not "waiting"
+   - tell the user the next step (see "Hand off to /to-spec")
+
+## Hand off to /to-spec
+
+Matt Pocock's `/to-spec` writes the spec from the **current conversation** and the repo
+(`CONTEXT.md`, ADRs). It does not read ticket comments. After an async grill, most
+decisions are only in ticket comments, so tell the user, after the summary is posted:
+
+- Run `/to-spec` now, in this session, while the decisions are in the conversation. Or:
+- In a new session, first ask the agent to read the ticket and its "Grill summary"
+  comment, then run `/to-spec`.
+- Either way, the spec should take the decisions from the latest "Grill summary", use
+  the terms in `CONTEXT.md`, and list the open non-blocking questions under
+  "Further Notes", with their Q-numbers and owners, so they aren't lost.
+
+`/to-spec` creates the spec as a new ticket. The grilled ticket stays as the record of
+how the decisions were made.
 
 ## Stop and recommend a live meeting when
 
