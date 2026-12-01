@@ -142,7 +142,12 @@ Use when the user runs `/grill-with-team <TICKET-ID>`.
 
 1. Read the ticket, `CONTEXT.md` and the linked decision records.
    Check the code where a question can be answered from it.
+   If the newest grill comment is a "Grill checkpoint", an earlier session ended before
+   posting its questions. Tell the user, and continue from the checkpoint: its decisions
+   stand, its lists of people, parked and held-back questions carry over, and numbering
+   continues after its highest Q-number. Keep updating that same checkpoint.
 2. Ask who is present and in which role. Don't ask for anyone else yet.
+   In the same message, ask whether to save checkpoints (see "Checkpoints").
    The user can change this at any time, for example "Anna joins as QA" or "PO has left".
    When someone joins, offer them the questions already left to them in this session.
 3. Grill in rounds, following `grilling`: map the design tree, and ask every question
@@ -160,6 +165,8 @@ Use when the user runs `/grill-with-team <TICKET-ID>`.
    - **"Park it"** without a person: add it to the unassigned list, and go on.
 5. Recompute what can be asked. Questions that depend on an answer still waiting with
    someone: don't ask them yet. Keep them for a later round.
+   Save a checkpoint if anything was settled, left or parked in this round
+   (see "Checkpoints").
 6. When nothing more can be answered in the session:
    - For each unassigned question, ask the user: "Who should answer this? Give me a name or username."
      Suggest the person already used for that role in this session, if any.
@@ -171,12 +178,16 @@ Use when the user runs `/grill-with-team <TICKET-ID>`.
    and mention each named person, using the tracker's mention syntax. Set the labels
    (see "Labels"). If a call fails, for example because the label doesn't exist, report it.
 9. Tell the user what was posted, to whom, and which questions were held back.
+   The questions comment replaces the checkpoint: leave the checkpoint as it is.
 
 ## Mode 2: Check answers
 
 Use when the user says "check answers for <TICKET-ID>".
 
-1. Read the ticket comments posted after the last grill comment.
+1. Read the ticket comments posted after the last grill comment. A "Grill checkpoint"
+   doesn't count as the last grill comment here: replies come after questions comments.
+   If the newest grill comment is a checkpoint, an earlier session didn't finish:
+   continue as in Mode 1 step 1.
 2. For each posted question:
    - "agree", "ok" or similar means the recommended answer is accepted.
    - A correction becomes the decision.
@@ -195,6 +206,28 @@ Use when the user says "check answers for <TICKET-ID>".
    - commit the docs if the user agreed, then post the summary on the ticket
    - set the labels (see "Labels"): "done", not "waiting"
    - tell the user the next step (see "Hand off to /to-spec")
+
+## Checkpoints
+
+Until the questions comment is posted, answers given in the room exist only in this
+chat. If the session crashes or is closed, they are lost. A checkpoint saves them on
+the ticket.
+
+- **Asking:** at the start (Mode 1 step 2), ask: "Save a checkpoint on the ticket after
+  each round, so nothing is lost if this session ends?" Recommended: yes.
+  A "yes" is the approval for checkpoint comments in this session. It covers only
+  comments in the checkpoint format below: no mentions, no labels.
+  A "no" means: save a checkpoint only when the user asks, and show it first.
+- **When:** after each round in which something was settled, left to someone or parked,
+  and whenever the user says "save" or "checkpoint". Also offer one when the user
+  wants to stop before the questions comment is ready.
+- **One per session:** post the first checkpoint as a new comment. After that, edit that
+  same comment if the tracker allows editing your own comments; otherwise post a new one.
+  Never edit anyone else's comment.
+- **No mentions, no label changes.** A checkpoint is a record, not a request. People
+  are named in plain text, without the tracker's mention syntax, so nobody is notified
+  before the questions comment.
+- Tell the user in one line each time a checkpoint is saved.
 
 ## Hand off to /to-spec
 
@@ -248,7 +281,8 @@ When a trigger applies, don't start another round. Instead:
 ## Rules
 
 - Never answer for another person. Never guess a missing answer or a username.
-- Never post, edit or label in the tracker without the user's approval.
+- Never post, edit or label in the tracker without the user's approval. Checkpoints the
+  user approved for the session count as approved (see "Checkpoints").
 - Never edit or delete other people's comments.
 - Everything decided ends up on the ticket, in `CONTEXT.md` or in a decision record, not only in this chat.
 - If a tracker call fails, or the tracker doesn't support labels or mentions,
@@ -305,6 +339,31 @@ Held back for the next round:
 List every held-back question by name, with the question it waits on. A later session
 only has the ticket, so a count alone loses them. Held-back questions get a Q-number
 when they are asked, not before.
+
+## Comment format: checkpoint
+
+```markdown
+### Grill checkpoint
+Session in progress (<date and time>). Not a request: questions are posted later.
+Present: <name (roles)>
+
+**Decided in the room**
+- Q<n>: <decision>
+
+**To be left to** (named in plain text, not mentioned)
+- Q<n> [<role>, blocking/non-blocking]: <question>. Recommended: <answer>. For: <name, username>
+
+**Parked** (no person yet)
+- Q<n> [<role>, blocking/non-blocking]: <question>. Recommended: <answer>
+
+**Held back**
+- <held-back question in a few words> (waits on Q<n>)
+
+**Docs changes**
+- <change> (approved and written / proposed, not approved yet)
+```
+
+Leave out any section that would be empty.
 
 ## Comment format: live meeting needed
 
