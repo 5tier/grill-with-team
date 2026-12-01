@@ -70,6 +70,14 @@ Ask one question at a time, each with a recommended answer. Read
    Recommended: whatever the repo already uses. Check for a `docs/adr/` folder.
 9. **Reply time:** how long people get to answer a round before it counts toward the
    "two async rounds, then a live meeting" rule. Recommended: 2 working days.
+10. **Grill docs:** where the glossary and ADR changes from a grill are committed.
+    Ticket comments link to them, so they need to be pushed somewhere the team can see.
+    - **Branch per ticket** (recommended): `grill/<ticket-id>` with a pull request, so
+      the team reviews glossary and ADR changes. Works with protected branches.
+    - **Default branch:** commit and push straight to it. Needs push rights.
+    - **Current branch:** commit wherever the working copy is.
+    - **Don't commit:** the team handles git. Comments say "not committed yet".
+    Check whether the default branch is protected, if the tool can tell, and mention it.
 
 ## Step 3: Write the files
 
@@ -148,6 +156,7 @@ Used by `/grill-with-team`.
 | Waiting label | `<waiting label>` |
 | Meeting label | `<meeting label>` |
 | Reply time | <reply time, for example 2 working days> |
+| Grill docs | <Branch per ticket / Default branch / Current branch / Don't commit> |
 | Done label | `<done label>` |
 
 Not verified: <list anything the user couldn't confirm, or "nothing">.
@@ -186,4 +195,8 @@ Tell the user:
   - OpenCode: `@grill-with-team <TICKET-ID>`
   - Pi: `/skill:grill-with-team <TICKET-ID>`
 
-Suggest committing the changed files, so the whole team gets the same setup.
+Offer to commit the changed files, so the whole team gets the same setup. Follow the
+"Grill docs" choice: with "Branch per ticket", use a branch named `grill/setup` and offer
+a pull request, and tell the user to merge it before the first grill: grills read these
+settings from the default branch. Stage only the files setup changed, by path. Never switch branches,
+stash or discard over uncommitted changes without asking.

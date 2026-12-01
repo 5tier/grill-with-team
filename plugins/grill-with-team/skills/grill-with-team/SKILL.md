@@ -131,10 +131,10 @@ along, so propose each change first and write it after the user approves.
   say so and ask which meaning is right, as `domain-modeling` does.
 - List every docs change in the next ticket comment and in the grill summary.
 - **Commit docs before you point to them.** A ticket comment that lists docs changes is
-  read on the tracker, where only committed files exist. Before posting it, offer to
-  commit and push the changed docs files (`CONTEXT.md`, ADR files), and link to them.
-  If the user doesn't want to commit yet, say in the comment that the change is
-  "not committed yet", so nobody looks for a file that isn't there.
+  read on the tracker, where only pushed files exist. Before posting it, commit and push
+  the changed docs files as the "Grill docs" setting says (see "Git"), and link to them.
+  If they aren't committed, say in the comment that the change is "not committed yet",
+  so nobody looks for a file that isn't there.
 
 ## Mode 1: Grill
 
@@ -146,6 +146,7 @@ Use when the user runs `/grill-with-team <TICKET-ID>`.
    posting its questions. Tell the user, and continue from the checkpoint: its decisions
    stand, its lists of people, parked and held-back questions carry over, and numbering
    continues after its highest Q-number. Keep updating that same checkpoint.
+   Check the branch and working copy (see "Git: at the start").
 2. Ask who is present and in which role. Don't ask for anyone else yet.
    In the same message, ask whether to save checkpoints (see "Checkpoints").
    The user can change this at any time, for example "Anna joins as QA" or "PO has left".
@@ -178,8 +179,8 @@ Use when the user runs `/grill-with-team <TICKET-ID>`.
    - Show the user each person's list, so they can move a question to someone else.
 7. Show the user the draft comment (format below). **Wait for approval.** Never post without it.
    If it lists docs changes, ask about committing them in the same message
-   (see "Commit docs before you point to them").
-8. After approval, commit the docs if the user agreed. Then post the comment on the ticket
+   (see "Git").
+8. After approval, commit and push the docs as "Git" says. Then post the comment on the ticket
    and mention each named person, using the tracker's mention syntax. Set the labels
    (see "Labels"). If a call fails, for example because the label doesn't exist, report it.
 9. Tell the user what was posted, to whom, and which questions were held back.
@@ -221,7 +222,7 @@ Use when the user says "check answers for <TICKET-ID>".
      summary lists them as done
    - show the user the decision summary (format below) and wait for approval.
      Ask about committing the docs changes in the same message
-   - commit the docs if the user agreed, then post the summary on the ticket
+   - commit and push the docs as "Git" says, then post the summary on the ticket
    - set the labels (see "Labels"): "done", not "waiting"
    - tell the user the next step (see "Hand off to /to-spec")
 
@@ -247,10 +248,62 @@ the ticket.
   before the questions comment.
 - Tell the user in one line each time a checkpoint is saved.
 
+## Git
+
+Write `CONTEXT.md` and ADR files in the current working copy, the moment they are
+approved, as `domain-modeling` does. Don't switch branches during the grill.
+Git rules apply only when committing, which is needed because ticket comments link to
+the docs and other people work from the repo.
+
+**The "Grill docs" setting** in the tracker file's "Grill sessions" section says where
+grill docs are committed. If it isn't set, ask the user which of these to use for this
+session, and suggest running `/setup-grill-with-team` again to set it:
+
+| Setting | Commit to | Links in comments point to |
+|---|---|---|
+| Branch per ticket | `grill/<ticket-id>`, created from the default branch, with a pull request | the pull request |
+| Default branch | the default branch, pushed directly | the file on the default branch |
+| Current branch | whatever branch the working copy is on | the file on that branch |
+| Don't commit | nothing; the team handles git | nothing: "not committed yet" |
+
+**At the start** (Mode 1 step 1, and Mode 2 when it continues the grill), check the branch
+and the working copy, and tell the user in one line before writing anything:
+
+- **Branch per ticket:** if the branch isn't `grill/<ticket-id>`, offer to switch to it:
+  check it out if it exists (local or remote), or create it from the up-to-date default
+  branch. A later session on the same ticket reuses it.
+- **Default branch:** if the working copy isn't on the default branch, offer to switch.
+- **Current branch:** if it is a branch for other work (for example `feature/payments`),
+  warn: "Grill docs for <ticket> would be committed on `<branch>`. OK?"
+- **Uncommitted changes:** never switch branches, stash, reset or discard over them.
+  Tell the user what is uncommitted and let them decide. If `CONTEXT.md` or an ADR
+  already has uncommitted changes that aren't from this grill, say so: they would end
+  up in the same commit.
+- If the user says no to switching, stay where you are and commit on the current branch
+  for this session, after warning once.
+
+**When committing:**
+
+- Stage only the docs files this grill wrote or changed, by path. Never stage
+  everything, and never include other changes in the working copy.
+- One commit per approval, with a message naming the ticket, for example
+  "Grill #7: add Review to the glossary".
+- Branch per ticket: push the branch. On the first push, offer to open a pull request
+  named after the ticket, linking the ticket; open it after approval, and link the pull
+  request in the ticket comments. Later commits go to the same pull request.
+- Commits and pushes follow the same approval as the ticket comment they belong to.
+  If the push or pull request fails (for example a protected branch), report it and
+  mark the docs "not committed yet" in the comment.
+
+**When the grill is done:** with "Branch per ticket", the summary links the pull request
+and tells the team to merge it before `/to-spec` (see "Hand off to /to-spec").
+
 ## Hand off to /to-spec
 
 Matt Pocock's `/to-spec` writes the spec from the **current conversation** and the repo
-(`CONTEXT.md`, ADRs). It does not read ticket comments. After an async grill, most
+(`CONTEXT.md`, ADRs). It does not read ticket comments. It also reads the docs from the
+current working copy: with "Branch per ticket", merge the grill pull request first, or
+run `/to-spec` on the grill branch. After an async grill, most
 decisions are only in ticket comments, so tell the user, after the summary is posted:
 
 - Run `/to-spec` now, in this session, while the decisions are in the conversation. Or:
