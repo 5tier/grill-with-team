@@ -37,6 +37,20 @@ Where it says `/setup-grill-with-team`, use the way your agent starts a skill:
 for example `$setup-grill-with-team` in Codex, `@setup-grill-with-team` in OpenCode,
 `/skill:setup-grill-with-team` in Pi, or the plugin name as a prefix in Claude Code.
 
+## Sessions don't have to stay open
+
+Don't expect this session to last. Answers can take days. The user will usually close
+the session once the questions are posted, and "check answers" runs later in a new
+session, maybe by another person, with another agent. So:
+
+- Put everything a later session needs on the ticket or in the repo: the questions
+  comments (with Q-numbers, owners and held-back questions), the label, checkpoints,
+  the summary, and the docs committed as "Git" says.
+- Never rely on an earlier chat. A new session rebuilds the grill from the ticket's
+  comments and label, and the committed docs.
+- Until the questions comment is posted, answers exist only in this chat: offer
+  checkpoints (see "Checkpoints").
+
 ## Words used here
 
 These words mean the same thing in every tracker:
@@ -185,6 +199,8 @@ Use when the user runs `/grill-with-team <TICKET-ID>`.
    (see "Labels"). If a call fails, for example because the label doesn't exist, report it.
 9. Tell the user what was posted, to whom, and which questions were held back.
    The questions comment replaces the checkpoint: leave the checkpoint as it is.
+   Then tell them they can close this session: when people have replied, anyone can
+   continue in a new session with "check answers for <TICKET-ID>".
 
 ## Mode 2: Check answers
 

@@ -191,6 +191,22 @@ At the end, approve the draft comment. When people have replied:
 check answers for PROJ-123
 ```
 
+### You don't have to keep the session open
+
+Answers can take days, so the grill never depends on the chat. Once the questions are
+posted, close the session. Everything the next session needs is on the ticket: the
+questions with their numbers and owners, the questions held back, the label, and the
+decisions so far. The glossary and decision records are committed (see "Grill docs").
+"Check answers" rebuilds the grill from the ticket. It can run in a new session, by
+another team member, with another agent.
+
+- **Before the questions are posted**, answers given in the room exist only in the chat.
+  Say yes to checkpoints at the start, and the grill saves them on the ticket after each
+  round. If the session ends early, start the grill again on the same ticket and it
+  continues from the checkpoint.
+- **`/to-spec`** reads the conversation, not the ticket. In a new session, ask the agent
+  to read the ticket and its Grill summary first, then run `/to-spec`.
+
 ### Example
 
 A shortened session on `PROJ-123 Wishlist` ("a heart icon on each product adds it to
