@@ -1,11 +1,12 @@
 # grill-with-team
 
-Grill a ticket as a team: BA, PO, Dev and QA, whether everyone is in the room or not.
+Grill a ticket as a team, whether everyone is in the room or not.
 
-Each question is marked with the role that should answer it. For every question you can
-answer it, say "leave to <person>", or say "park it". Questions that can't be answered
-in the session go to the named person as a ticket comment, and the grill continues when
-they reply. The glossary and decision records are kept up to date as you go.
+For every question you can answer it, say "leave open", or say "ask <person>".
+Questions the room can't answer are posted as a ticket comment, and anyone on the team
+can answer them. "Ask <person>" also mentions that person, so they are notified.
+Each question has a topic, such as Business or Test, so people can pick the ones they
+know. The grill continues when people reply. The glossary and decision records are kept up to date as you go.
 
 Builds on [Matt Pocock's skills](https://github.com/mattpocock/skills), especially
 `/grill-with-docs`. Works with any issue tracker the agent can reach, such as YouTrack,
@@ -115,7 +116,7 @@ asks one question at a time, each with a recommended answer:
 
 It shows every change before writing, and then:
 
-- writes `docs/agents/grill-sessions.md` (roles and rules)
+- writes `docs/agents/grill-sessions.md` (topics and rules)
 - adds a "Grill sessions" section with the settings above to `docs/agents/issue-tracker.md`
 - adds one pointer line to the instruction files your agents read:
   `AGENTS.md` (Copilot, Codex, OpenCode, Pi), `CLAUDE.md` (Claude Code), or both
@@ -137,12 +138,12 @@ A ticket has exactly one of the three labels at a time:
 
 | Label | Means | Who acts |
 |---|---|---|
-| `grill-waiting` | Blocking questions are posted and waiting for answers | The people mentioned |
+| `grill-waiting` | Blocking questions are posted and waiting for answers | Anyone on the team |
 | `grill-meeting` | The grill is paused for a live meeting | Whoever books meetings |
 | `grill-done` | No blocking question is open; ready for `/to-spec` | Whoever writes the spec |
 
 `grill-done` doesn't mean every question is answered: open non-blocking questions are
-listed in the grill summary, with an owner.
+listed in the grill summary.
 
 The grill pauses for a live meeting when two people give conflicting answers, when an
 answer changes the scope of the ticket, or when two rounds have each been open for the
@@ -181,10 +182,10 @@ discards over your uncommitted work without asking.
 | Pi | `/skill:grill-with-team PROJ-123` |
 
 ```text
-Here now: Sara (Dev) and Erik (QA). BA and PO are not here.
+Here now: Sara and Erik.
 ```
 
-For each question: answer it, say `leave to Anna`, or say `park it`.
+For each question: answer it, say `leave open`, or say `ask Anna`.
 At the end, approve the draft comment. When people have replied:
 
 ```text
@@ -195,7 +196,7 @@ check answers for PROJ-123
 
 Answers can take days, so the grill never depends on the chat. Once the questions are
 posted, close the session. Everything the next session needs is on the ticket: the
-questions with their numbers and owners, the questions held back, the label, and the
+open questions with their numbers, the questions held back, the label, and the
 decisions so far. The glossary and decision records are committed (see "Grill docs").
 "Check answers" rebuilds the grill from the ticket. It can run in a new session, by
 another team member, with another agent.
@@ -210,27 +211,28 @@ another team member, with another agent.
 ### Example
 
 A shortened session on `PROJ-123 Wishlist` ("a heart icon on each product adds it to
-the wishlist"). Sara is in the room; Anna, the BA, is not.
+the wishlist"). Sara is in the room; Anna, who knows the business rules, is not.
 
-> **🧑 Sara:** `/grill-with-team PROJ-123`. I'm Sara, Dev and PO.
+> **🧑 Sara:** `/grill-with-team PROJ-123`. I'm Sara.
 >
 > **🤖 Agent:** The glossary defines **Saved Basket** and says *Avoid: wishlist*, so Q1 starts there.
 > Git: grill docs go on `grill/PROJ-123`. You're on `feature/payments` with uncommitted work; I won't touch it.
 >
-> **Q1 [BA, blocking]** Is the Wishlist a new thing, separate from the Saved Basket?
+> **Q1 [Business, blocking]** Is the Wishlist a new thing, separate from the Saved Basket?
 > Recommended: yes. Products are added one at a time, and the basket doesn't change.
-> **Q2 [PO, blocking]** Can products be moved from the Wishlist into the basket? Recommended: not in this ticket.
+> **Q2 [Scope, blocking]** Can products be moved from the Wishlist into the basket? Recommended: not in this ticket.
 >
-> For each: answer, "leave to &lt;person&gt;", or "park it".
+> For each: answer, "leave open", or "ask &lt;person&gt;".
 >
 > **🧑 Sara:** Q1 agree, call it Wishlist. Q2 agree.
 >
 > **🤖 Agent:** Proposed for `CONTEXT.md`: **Wishlist**: a Customer's private list of products they might buy later.
 > Approve? And should I switch to `grill/PROJ-123` first? Your changes come along, untouched.
 >
-> **Q3 [BA, blocking]** How does a Customer remove a product from the Wishlist? …
+> **Q3 [Business, blocking]** How does a Customer remove a product from the Wishlist? …
+> **Q4 [Test, non-blocking]** Should we test a Wishlist with 500 products? …
 >
-> **🧑 Sara:** Yes and yes. Q3 leave to Anna.
+> **🧑 Sara:** Yes and yes. Q3 ask Anna. Q4 leave open.
 >
 > **🤖 Agent:** Anna Lind, username `anna.lind`? Here is the draft comment. On approval I commit only
 > `CONTEXT.md` to `grill/PROJ-123`, open a pull request, post the comment and add `grill-waiting`.
@@ -238,11 +240,16 @@ the wishlist"). Sara is in the room; Anna, the BA, is not.
 Posted on the ticket:
 
 > ### Grill questions, async round 1
-> **@anna.lind (BA)**
+> Anyone can answer. Reply in this ticket with the question number: "Q3: agree",
+> or a correction.
 >
-> **Q3 [blocking]** How does a Customer remove a product from the Wishlist?
+> **Q3 [Business, blocking]** How does a Customer remove a product from the Wishlist?
+> Asked: @anna.lind
 > Recommended: clicking the filled heart again removes it.
 > Why: people expect the heart to work both ways.
+>
+> **Q4 [Test, non-blocking]** Should we test a Wishlist with 500 products?
+> Recommended: yes. Why: big lists are where pages get slow.
 >
 > **Decided so far**
 > - Q1: The Wishlist is separate from the Saved Basket. (Sara, in the room)
@@ -251,10 +258,11 @@ Posted on the ticket:
 > **Glossary changes** (`CONTEXT.md`, in the pull request)
 > - Wishlist: a Customer's private list of products they might buy later.
 
-Anna replies "Q3: agree" on the ticket. Later, in a new session, `check answers for PROJ-123`
-checks that Anna, the owner, answered. It then records the decision, asks any questions that were
-held back, and posts a **Grill summary**. The label moves to `grill-done`, and the next step is to
-merge the pull request and run `/to-spec`.
+Anna replies "Q3: agree" on the ticket. Erik, a tester, replies "Q4: yes, and 1,000".
+Anyone's reply counts. If two replies disagree, the grill pauses for a live meeting.
+Later, in a new session, `check answers for PROJ-123` records both decisions with who
+answered, asks any questions that were held back, and posts a **Grill summary**. The label
+moves to `grill-done`, and the next step is to merge the pull request and run `/to-spec`.
 
 ## Repository layout
 
