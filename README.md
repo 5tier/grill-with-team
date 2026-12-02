@@ -282,7 +282,8 @@ plugins/grill-with-team/
 ```
 
 When you release a new version, update `version` in `package.json`, the three plugin
-manifests and the three marketplace files.
+manifests, `.claude-plugin/marketplace.json` and `.github/plugin/marketplace.json`
+(the Codex marketplace file has no version).
 
 ## Credits
 
