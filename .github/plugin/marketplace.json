@@ -7,7 +7,7 @@
     {
       "name": "grill-with-team",
       "source": "./plugins/grill-with-team",
-      "description": "Grill a ticket as a team: BA, PO, Dev and QA, in the room or not.",
+      "description": "Grill a ticket as a team, in the room or not. Anyone can answer open questions.",
       "version": "0.1.0"
     }
   ]

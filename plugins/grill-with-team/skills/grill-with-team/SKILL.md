@@ -1,12 +1,12 @@
 ---
 name: grill-with-team
-description: Run a /grill-with-docs style grill (Matt Pocock's grilling and domain-modeling skills) on a ticket where each question is marked with the role that should answer it. Questions nobody present can answer are posted as a ticket comment to a named person, in whatever issue tracker the repo uses. Also continues the grill when answers come back. Use when BA, PO, Dev and QA grill a ticket together, when someone is missing, when a question should go to someone outside the room, or when the user says "check answers for" a ticket.
+description: Run a /grill-with-docs style grill (Matt Pocock's grilling and domain-modeling skills) on a ticket as a team. Questions nobody in the room can answer are posted as a ticket comment that anyone on the team can answer, optionally mentioning a person, in whatever issue tracker the repo uses. Also continues the grill when answers come back. Use when a team grills a ticket together, when someone is missing, when a question should be answered later or by someone outside the room, or when the user says "check answers for" a ticket.
 ---
 
 # Grill with team
 
-A `/grill-with-docs` session for a team. Each question goes to the right person,
-whether they are in the room or not.
+A `/grill-with-docs` session for a team. Questions the room can't answer stay open on
+the ticket, and anyone on the team can answer them, in the room or not.
 
 `/grill-with-docs` is only a wrapper that users start by hand: it can't be called by an
 agent. It runs two of Matt Pocock's skills, and this skill builds on those directly:
@@ -15,12 +15,12 @@ agent. It runs two of Matt Pocock's skills, and this skill builds on those direc
 - **`domain-modeling`:** how to keep the glossary (`CONTEXT.md`) and the decision records.
 
 Load both skills now, with your agent's skill tool. Where this skill and those two
-disagree, this skill wins: it adds roles, people, the ticket and approvals.
+disagree, this skill wins: it adds the ticket, open questions, people and approvals.
 The ticket is the source of truth. Questions that can't be answered in the
-session go to a named person as a ticket comment. Never only through chat history.
+session are posted as a ticket comment. Never only through chat history.
 
 Read first:
-- `docs/agents/grill-sessions.md`: defines the roles and the rules.
+- `docs/agents/grill-sessions.md`: defines the topics and the rules.
 - `CONTEXT.md` at the repo root: the glossary. If there is a `CONTEXT-MAP.md` instead,
   it points to one `CONTEXT.md` per context: use the one that fits the ticket.
 - `docs/agents/issue-tracker.md`: which tracker this repo uses (for example YouTrack,
@@ -44,7 +44,7 @@ the session once the questions are posted, and "check answers" runs later in a n
 session, maybe by another person, with another agent. So:
 
 - Put everything a later session needs on the ticket or in the repo: the questions
-  comments (with Q-numbers, owners and held-back questions), the label, checkpoints,
+  comments (with Q-numbers, who was asked and held-back questions), the label, checkpoints,
   the summary, and the docs committed as "Git" says.
 - Never rely on an earlier chat. A new session rebuilds the grill from the ticket's
   comments and label, and the committed docs.
@@ -67,12 +67,12 @@ These words mean the same thing in every tracker:
 The ticket has exactly one of the three labels at a time:
 
 - **"waiting":** at least one blocking question is posted on the ticket and not answered
-  yet. The people mentioned need to reply.
+  yet. Anyone on the team can reply.
 - **"meeting":** the grill is paused for a live meeting (see "Stop and recommend a live
   meeting"). Someone needs to book the meeting. Not ready for a spec.
 - **"done":** no blocking question is open, so the ticket is ready for a spec.
   It does **not** mean every question is answered: non-blocking questions can still be
-  open. They are listed under "Open" in the grill summary, with an owner.
+  open. They are listed under "Open" in the grill summary.
 
 Open non-blocking questions stay on this ticket as comments. Don't create a new ticket
 for them. Only an answer that changes the scope can lead to a new ticket, and that is
@@ -90,34 +90,38 @@ that is about a question starts with its number, also in "Decided" and "Open" li
 so the numbers can always be read back from the ticket. When grilling a ticket again,
 continue from the highest number in its earlier grill comments. Never reuse a number.
 
-## Every question has a suggested role
+## Anyone can answer
 
-Mark each question with the role that should answer it: **BA**, **PO**, **Dev** or **QA**
-(see the role table in `docs/agents/grill-sessions.md`). If you're unsure, pick the best fit and say why.
-The role is only a suggestion. The user decides who answers.
+There are no roles and no owners. Anyone on the team can answer any question, in the
+room or later on the ticket.
+
+Mark each question with a **topic**, a hint about what it is about, so people can pick
+the questions they know: **Business** (rules, expected behavior, domain terms),
+**Scope** (what's in or out, priority, acceptance), **Tech** (technical decisions) or
+**Test** (test scenarios, test data, edge cases). Use the topics in
+`docs/agents/grill-sessions.md` if it lists others. The topic never limits who answers.
 
 Ask in the session like this. A round can hold several questions; end the round
 with the options once:
 
-> **Q3 [BA, blocking]** Should a failed save keep the entered values?
+> **Q3 [Business, blocking]** Should a failed save keep the entered values?
 > Recommended: yes, keep them. Why: the user shouldn't have to type them again.
 >
-> **Q4 [QA, non-blocking]** Should we test a save that fails twice in a row?
+> **Q4 [Test, non-blocking]** Should we test a save that fails twice in a row?
 > Recommended: yes. Why: that is when people lose patience and retype.
 >
-> For each: answer, "leave to <person>", or "park it".
+> For each: answer, "leave open", or "ask <person>".
 
 ## Use plain language
 
-Questions are read by BA, PO and QA, often on the ticket, without the session around them.
+Questions are read by the whole team, often on the ticket, without the session around them.
 Write every question, recommendation and comment so they can answer without asking back.
 
 - Short sentences. One question per item. Ask about one thing at a time.
 - Everyday words. Describe what the user sees or does, not how the code works.
   Write "Should the form keep what the user typed after a failed save?",
   not "Should the form state persist on a 4xx from the save endpoint?"
-- No code names, class names, table names or file paths in BA, PO and QA questions.
-  Technical detail is fine in Dev questions.
+- No code names, class names, table names or file paths, except in Tech questions.
 - Use the terms from `CONTEXT.md`. If a term is new or unclear, explain it in a few words.
 - Make the recommendation a clear choice: "Yes, keep them." or "No, clear the form."
 - Keep "Why" to one short line that a non-developer understands.
@@ -140,7 +144,7 @@ along, so propose each change first and write it after the user approves.
   Use the repo's convention: decision tickets in the tracker, or ADR files in
   `docs/adr/` in the format `domain-modeling` uses, as `docs/agents/grill-sessions.md` says. Create it after the user approves.
 - **Only settled answers go into the docs.** A term or decision that waits on a question
-  left to someone stays out until the answer comes back. Note it as pending.
+  left open stays out until the answer comes back. Note it as pending.
 - **Challenge the glossary.** If someone uses a term differently from `CONTEXT.md`,
   say so and ask which meaning is right, as `domain-modeling` does.
 - List every docs change in the next ticket comment and in the grill summary.
@@ -158,46 +162,45 @@ Use when the user runs `/grill-with-team <TICKET-ID>`.
    Check the code where a question can be answered from it.
    If the newest grill comment is a "Grill checkpoint", an earlier session ended before
    posting its questions. Tell the user, and continue from the checkpoint: its decisions
-   stand, its lists of people, parked and held-back questions carry over, and numbering
+   stand, its open, asked and held-back questions carry over, and numbering
    continues after its highest Q-number. Keep updating that same checkpoint.
    Check the branch and working copy (see "Git: at the start").
-2. Ask who is present and in which role. Don't ask for anyone else yet.
+2. Ask who is present, by name, so decisions can name who answered. No roles.
    In the same message, ask whether to save checkpoints (see "Checkpoints").
-   The user can change this at any time, for example "Anna joins as QA" or "PO has left".
-   When someone joins, offer them the questions already left to them in this session.
+   The user can change this at any time, for example "Anna joins" or "Erik has left".
+   When someone joins, offer them the questions left open so far in this session.
 3. Grill in rounds, following `grilling`: map the design tree, and ask every question
    whose prerequisites are settled together in one round. Give each question a number
-   (see "Question numbers"), a suggested role, a recommended answer, and **blocking** or
+   (see "Question numbers"), a topic, a recommended answer, and **blocking** or
    **non-blocking**. Wait for the replies to the whole round before the next one.
 4. For each question in the round, the user replies in one of three ways:
    - **An answer:** record it as a decision. If it settles a term or a hard decision,
      propose the docs change (see "Keep the docs up to date"). Then go on.
-   - **"Leave to <person>"** (for example "leave to Anna" or "leave to anna.lind"):
+   - **"Leave open"** (also "park it", "skip", "later", "don't know"): the question
+     goes on the ticket for anyone to answer. Go on with the next question.
+   - **"Ask <person>"** (for example "ask Anna" or "ask anna.lind"): the question is
+     left open as above, and the comment also mentions that person, so they are
+     notified. Anyone can still answer it.
      - If the user gave a name, not a username, look the person up in the tracker
        and confirm: "Anna Lind, username anna.lind?" Never guess a username.
-     - If the person has no account in the tracker, say so and ask the user whether to
-       leave the question to them anyway. If yes, name them in plain text in the
-       comment, and ask who will pass the question on and post their answer
-       (the relay). Mention the relay instead, for example "Anna Lind (no account,
-       via @ruwen)".
-     - Add the question to that person's list, and go on with the next question.
-     - Remember the person. If the user later says "leave to Anna" again, reuse the same username.
-   - **"Park it"** without a person: add it to the unassigned list, and go on.
-5. Recompute what can be asked. Questions that depend on an answer still waiting with
-   someone: don't ask them yet. Keep them for a later round.
-   Save a checkpoint if anything was settled, left or parked in this round
+     - If the person has no account in the tracker, name them in plain text, without
+       a mention, and tell the user that someone has to pass the question on.
+     - Remember the person. If the user later says "ask Anna" again, reuse the same username.
+5. Recompute what can be asked. Questions that depend on a question left open:
+   don't ask them yet. Keep them for a later round.
+   Save a checkpoint if anything was settled or left open in this round
    (see "Checkpoints").
-6. When nothing more can be answered in the session:
-   - For each unassigned question, ask the user: "Who should answer this? Give me a name or username."
-     Suggest the person already used for that role in this session, if any.
-   - Show the user each person's list, so they can move a question to someone else.
+6. When nothing more can be answered in the session, show the user the open questions,
+   and who is asked by name, if anyone, so they can add or change a person to ask.
+   Don't require one: a question with nobody asked is normal.
 7. Show the user the draft comment (format below). **Wait for approval.** Never post without it.
    If it lists docs changes, ask about committing them in the same message
    (see "Git").
-8. After approval, commit and push the docs as "Git" says. Then post the comment on the ticket
-   and mention each named person, using the tracker's mention syntax. Set the labels
+8. After approval, commit and push the docs as "Git" says. Then post the comment on the ticket,
+   mentioning only the people the user asked by name, using the tracker's mention
+   syntax. Set the labels
    (see "Labels"). If a call fails, for example because the label doesn't exist, report it.
-9. Tell the user what was posted, to whom, and which questions were held back.
+9. Tell the user what was posted, who was mentioned, and which questions were held back.
    The questions comment replaces the checkpoint: leave the checkpoint as it is.
    Then tell them they can close this session: when people have replied, anyone can
    continue in a new session with "check answers for <TICKET-ID>".
@@ -210,25 +213,19 @@ Use when the user says "check answers for <TICKET-ID>".
    doesn't count as the last grill comment here: replies come after questions comments.
    If the newest grill comment is a checkpoint, an earlier session didn't finish:
    continue as in Mode 1 step 1.
-2. For each posted question, first check **who** replied: the author of the reply
-   comment, compared with the person the question was left to (its owner).
-   - **The owner replied:**
-     - "agree", "ok" or similar means the recommended answer is accepted.
-     - A correction becomes the decision.
-     - "Ask someone else" or "not me": ask the user "Leave it to whom?",
-       and add the question to that person's list for the next round.
-   - **Someone else replied, for themselves:** don't accept it. Ask the user:
-     "Q<n> was left to <owner>, but <author> answered: '<answer>'. Accept <author>'s
-     answer, or keep the question open for <owner>?" If the user accepts, the decision
-     names <author>, not the owner. If not, the question stays open, and the next
-     round shows <author>'s answer to the owner as input.
-   - **Someone replied on behalf of the owner** (for example "writing for Anna"):
-     ask the user once to confirm the relay. If confirmed, it is the owner's answer,
-     marked "relayed by <author>".
-   - **The owner and someone else disagree:** that is a conflict (see "Stop and
-     recommend a live meeting").
-   - **No reply from the owner** means the question stays open. Never assume an answer.
-   Every decision on the ticket names who actually answered.
+2. For each posted question, read every reply to it. Anyone's reply counts, also when
+   the question asked someone else by name.
+   - "agree", "ok" or similar means the recommended answer is accepted.
+   - A correction becomes the decision.
+   - "Ask <person>" or "I don't know": the question stays open; ask that person by
+     name in the next round, if one was given.
+   - Someone writing for another person (for example "writing for Anna") counts as
+     that person's answer, marked "posted by <author>".
+   - **Two replies that disagree** are a conflict (see "Stop and recommend a live
+     meeting"). Replies that agree, or a later reply that only adds detail, are not.
+   - **No reply** means the question stays open. Never assume an answer.
+   Every decision on the ticket names who answered: the author of the reply, or the
+   person they wrote for.
 3. Summarise for the user what was decided, what is still open,
    and the held-back questions that can now be asked.
 4. Continue with Mode 1 from step 3 for the new and held-back questions.
@@ -253,15 +250,15 @@ the ticket.
   A "yes" is the approval for checkpoint comments in this session. It covers only
   comments in the checkpoint format below: no mentions, no labels.
   A "no" means: save a checkpoint only when the user asks, and show it first.
-- **When:** after each round in which something was settled, left to someone or parked,
+- **When:** after each round in which something was settled or left open,
   and whenever the user says "save" or "checkpoint". Also offer one when the user
   wants to stop before the questions comment is ready.
 - **One per session:** post the first checkpoint as a new comment. After that, edit that
   same comment if the tracker allows editing your own comments; otherwise post a new one.
   Never edit anyone else's comment.
 - **No mentions, no label changes.** A checkpoint is a record, not a request. People
-  are named in plain text, without the tracker's mention syntax, so nobody is notified
-  before the questions comment.
+  to ask are named in plain text, without the tracker's mention syntax, so nobody is
+  notified before the questions comment.
 - Tell the user in one line each time a checkpoint is saved.
 
 ## Git
@@ -327,7 +324,7 @@ decisions are only in ticket comments, so tell the user, after the summary is po
   comment, then run `/to-spec`.
 - Either way, the spec should take the decisions from the latest "Grill summary", use
   the terms in `CONTEXT.md`, and list the open non-blocking questions under
-  "Further Notes", with their Q-numbers and owners, so they aren't lost.
+  "Further Notes", with their Q-numbers, so they aren't lost.
 
 `/to-spec` creates the spec as a new ticket. The grilled ticket stays as the record of
 how the decisions were made.
@@ -354,7 +351,8 @@ Tell the user when the round reaches the reply time, and to check answers again 
 
 When a trigger applies, don't start another round. Instead:
 
-1. Tell the user why, and who should be in the meeting.
+1. Tell the user why, and who should be in the meeting: the people who gave the
+   answers, and anyone asked by name.
 2. Draft a comment for the ticket (format "Comment format: live meeting needed"), so
    anyone reading the ticket sees that the grill is paused, and why.
    Show it to the user and wait for approval before posting.
@@ -368,6 +366,7 @@ When a trigger applies, don't start another round. Instead:
 ## Rules
 
 - Never answer for another person. Never guess a missing answer or a username.
+- Mention only people the user asked by name. Never mention anyone else.
 - Never post, edit or label in the tracker without the user's approval. Checkpoints the
   user approved for the session count as approved (see "Checkpoints").
 - Never edit or delete other people's comments.
@@ -378,34 +377,30 @@ When a trigger applies, don't start another round. Instead:
 ## Comment format: questions
 
 Replace `<mention>` with the tracker's mention syntax for the person.
-`<who answered>` is the person who answered, with "relayed by <mention>" or
+`<who answered>` is the person who answered, with "posted by <author>" or
 "in the room" where that applies.
 
 - `<N>` is the async round: the number of "Grill questions" comments already on the
   ticket, plus one. Rounds asked in the room don't count. Read the ticket to find it.
 - Keep the question numbers from the session (Q2, Q4, …), so answers can be matched
   to the session and to later comments. Don't renumber.
-- A person who answers for more than one role: list the roles, for example `(BA, PO)`.
 - Leave out any section below that would be empty.
 
 ```markdown
 ### Grill questions, async round <N>
-Please reply in this ticket. Answer "agree", correct the recommendation,
-or say who should answer instead.
+Anyone can answer. Reply in this ticket with the question number: "Q1: agree",
+or a correction. Say "Q1: ask <name>" if someone else should answer.
 
-**<mention> (<role>)**
-
-**Q1 [blocking]** <question>
+**Q1 [Business, blocking]** <question>
 Recommended: <answer>
 Why: <one line>
 
-**Q2 [non-blocking]** <question>
+**Q2 [Test, non-blocking]** <question>
 Recommended: <answer>
 Why: <one line>
 
-**<mention> (<role>)**
-
-**Q3 [blocking]** <question>
+**Q3 [Scope, blocking]** <question>
+Asked: <mention>
 Recommended: <answer>
 Why: <one line>
 
@@ -422,9 +417,10 @@ Held back for the next round:
 - <TICKET-ID or link to docs/adr/file>: <title>
 
 **Pending docs changes** (waiting on answers)
-- <term or decision>, waiting for: <mention>
+- <term or decision>, waiting for: Q<n>
 ```
 
+Add the "Asked:" line only to questions the user asked a person by name.
 List every held-back question by name, with the question it waits on. A later session
 only has the ticket, so a count alone loses them. Held-back questions get a Q-number
 when they are asked, not before.
@@ -434,16 +430,13 @@ when they are asked, not before.
 ```markdown
 ### Grill checkpoint
 Session in progress (<date and time>). Not a request: questions are posted later.
-Present: <name (roles)>
+Present: <names>
 
 **Decided in the room**
 - Q<n>: <decision>
 
-**To be left to** (named in plain text, not mentioned)
-- Q<n> [<role>, blocking/non-blocking]: <question>. Recommended: <answer>. For: <name, username>
-
-**Parked** (no person yet)
-- Q<n> [<role>, blocking/non-blocking]: <question>. Recommended: <answer>
+**Left open** (people to ask are named in plain text, not mentioned)
+- Q<n> [<topic>, blocking/non-blocking]: <question>. Recommended: <answer>. Ask: <name, username, if any>
 
 **Held back**
 - <held-back question in a few words> (waits on Q<n>)
@@ -463,12 +456,12 @@ Leave out any section that would be empty.
 **Decided**
 - Q<n>: <decision> (<who answered>)
 
-**For the meeting** (<roles or mentions who should attend>)
+**For the meeting** (<who should attend>)
 - Q<n>: <question>, with the answers given so far and who gave them
 - <new point to decide, for example a scope change>
 
 **Open and held back** (asked after the meeting)
-- Q<n>: <question>, owner: <mention>
+- Q<n>: <question>
 - <held-back question in a few words> (waits on Q<n> or on the meeting)
 ```
 
@@ -482,7 +475,7 @@ Leave out any section that would be empty.
 - Q<n>: <decision> (<who answered>)
 
 **Open (non-blocking)**
-- Q<n>: <question>, owner: <mention>
+- Q<n>: <question>
 
 **Glossary changes**
 - <term>: <definition>
@@ -491,7 +484,7 @@ Leave out any section that would be empty.
 - <TICKET-ID or link to docs/adr/file>: <title>
 
 **Pending docs changes** (waiting on answers)
-- <term or decision>, waiting for: <mention>
+- <term or decision>, waiting for: Q<n>
 ```
 
 Leave out any section that would be empty. Link to committed docs files; mark

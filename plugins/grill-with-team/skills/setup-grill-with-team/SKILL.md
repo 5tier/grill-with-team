@@ -91,8 +91,8 @@ Write this template. Replace `<DECISION RECORDS>` with the user's choice:
 ~~~markdown
 # Grill sessions
 
-Use `/grill-with-team` to grill a ticket as a team: BA, PO, Dev and QA, whether everyone
-is present or not. Questions can be left to anyone, in or outside the room.
+Use `/grill-with-team` to grill a ticket as a team, whether everyone is present or not.
+Questions the room can't answer stay open on the ticket, and anyone can answer them.
 Also use it to check answers: "check answers for <TICKET-ID>".
 Use `/grill-with-docs` for a quick grill on your own, with no questions for anyone else.
 
@@ -100,23 +100,26 @@ Use `/grill-with-docs` for a quick grill on your own, with no questions for anyo
 - Glossary: `CONTEXT.md` (Matt Pocock's `domain-modeling` format). Updated during the session, after approval.
 - Decision records: <DECISION RECORDS>.
 
-## Roles
+## Topics
 
-| Role | Owns |
-|------|------|
-| BA   | Business rules, requirements detail, expected behavior, domain terms |
-| PO   | Scope, priority, trade-offs, acceptance criteria |
-| Dev  | Technical decisions, design within the repo rules |
-| QA   | Test scenarios, test data, edge cases, regressions |
+Every question is marked with a topic, a hint about what it is about. It never limits
+who answers: anyone on the team can answer any question.
 
-People are not fixed here. In a grill session:
+| Topic    | About |
+|----------|-------|
+| Business | Business rules, expected behavior, domain terms |
+| Scope    | What's in or out, priority, trade-offs, acceptance criteria |
+| Tech     | Technical decisions, design within the repo rules |
+| Test     | Test scenarios, test data, edge cases, regressions |
 
-- Mark every question with a suggested role. The user decides who answers.
-- For each question the user can answer it, say "leave to <person>", or say "park it".
-- "Leave to <person>": look up the person's username in the tracker, confirm it with the user,
-  and keep the question for a ticket comment to that person. Then go on.
-- "Park it": ask who should answer at the end of the session.
-- Never guess a username. Never answer for another person.
+In a grill session:
+
+- For each question the user can answer it, say "leave open", or say "ask <person>".
+- "Leave open": the question is posted on the ticket for anyone to answer.
+- "Ask <person>": also mention that person in the comment, so they are notified.
+  Look up the username in the tracker and confirm it with the user. Anyone can still answer.
+- Never guess a username. Never answer for another person. Mention only people the
+  user asked by name.
 
 ## Tracker rules
 
@@ -134,7 +137,7 @@ People are not fixed here. In a grill session:
   in the format from `/grill-with-team`. Show it to the user and wait for approval first.
 ~~~
 
-If the user asked for other roles (for example UX or a DBA), add them to the table.
+If the user asked for other topics (for example UX or Data), add them to the table.
 
 ### 3b. Grill sessions section in `docs/agents/issue-tracker.md`
 
