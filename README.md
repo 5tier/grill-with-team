@@ -160,6 +160,13 @@ Ticket comments link to them, so they're committed and pushed when a comment is 
 | Current branch | Whatever branch you're on |
 | Don't commit | Nowhere; comments say "not committed yet" |
 
+You can start a grill from any branch. At the start the grill checks the branch and tells
+you what it will do. With "Branch per ticket" it offers to switch to `grill/<ticket-id>`,
+or to create it from the default branch, and your uncommitted changes come along. A
+later session on the same ticket, such as "check answers", uses the same branch and pull
+request. Merge that pull request before `/to-spec`, because `/to-spec` reads `CONTEXT.md`
+and the ADRs from your working copy.
+
 The grill only commits the docs files it wrote. It never switches branches, stashes or
 discards over your uncommitted work without asking.
 
