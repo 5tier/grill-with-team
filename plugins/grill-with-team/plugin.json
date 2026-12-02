@@ -1,7 +1,7 @@
 {
   "name": "grill-with-team",
   "description": "Grill a ticket as a team, in the room or not. Open questions go on the ticket, and anyone can answer them. Builds on Matt Pocock's /grill-with-docs.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "skills": ["skills/"]
 }
